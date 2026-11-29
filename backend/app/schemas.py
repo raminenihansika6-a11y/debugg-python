@@ -1,7 +1,7 @@
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 
 class RegisterIn(BaseModel):
@@ -138,3 +138,60 @@ class SubmissionReviewOut(SubmissionOut):
 
 class RejectIn(BaseModel):
     reason: str | None = Field(default=None, max_length=300)
+
+
+class LeaderboardEntry(BaseModel):
+    """Public fields only: no email, no solved-challenge ids."""
+
+    rank: int
+    id: int
+    name: str
+    avatar: str
+    xp: int
+    solved: int
+    streak: int
+    is_you: bool = False
+
+
+class LeaderboardOut(BaseModel):
+    entries: list[LeaderboardEntry]
+    me: LeaderboardEntry | None  # your own rank, even when you are outside the top `limit`
+    total_players: int
+
+
+PostText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+CommentText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class PostIn(BaseModel):
+    text: PostText
+
+
+class CommentIn(BaseModel):
+    text: CommentText
+
+
+class PostOut(BaseModel):
+    id: int
+    author_id: int
+    author_name: str
+    author_avatar: str
+    text: str
+    created_at: datetime
+    like_count: int
+    comment_count: int
+    liked_by_me: bool
+
+
+class CommentOut(BaseModel):
+    id: int
+    author_id: int
+    author_name: str
+    author_avatar: str
+    text: str
+    created_at: datetime
+
+
+class LikeOut(BaseModel):
+    liked: bool
+    like_count: int
