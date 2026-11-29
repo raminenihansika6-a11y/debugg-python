@@ -1,15 +1,16 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..judge import LANG_IDS, get_judge
 from ..models import Challenge, User
-from ..schemas import ChallengeOut, HintOut, SolveIn, SolveOut, UserOut
+from ..schemas import ChallengeCreateIn, ChallengeOut, HintOut, SolveIn, SolveOut, UserOut
 from ..scoring import apply_solve
-from ..security import get_current_user
+from ..security import get_current_user, require_dev
+from ..services import create_challenge
 
 router = APIRouter(prefix="/challenges", tags=["challenges"])
 
@@ -38,6 +39,15 @@ def list_challenges(
     if difficulty:
         q = q.where(Challenge.difficulty == difficulty)
     return db.scalars(q).all()
+
+
+@router.post("", response_model=ChallengeOut, status_code=status.HTTP_201_CREATED)
+def publish_challenge(body: ChallengeCreateIn, _: User = Depends(require_dev), db: Session = Depends(get_db)):
+    """Dev-only: publish a challenge directly, without the submission queue."""
+    challenge = create_challenge(db, body, xp=body.xp)
+    db.commit()
+    db.refresh(challenge)
+    return challenge
 
 
 @router.get("/{challenge_id}", response_model=ChallengeOut)

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from .config import settings
 from .database import Base, SessionLocal, engine
 from .models import User
-from .routers import auth, challenges
+from .routers import auth, challenges, submissions
 from .seed import seed_challenges
 from .security import hash_password
 
@@ -42,6 +42,7 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(challenges.router)
+app.include_router(submissions.router)
 
 
 @app.get("/health")

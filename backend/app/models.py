@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Date, DateTime, Integer, String
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -45,3 +45,29 @@ class Challenge(Base):
     fixed: Mapped[str] = mapped_column(String(500))
     hint: Mapped[str] = mapped_column(String(500))
     expected_output: Mapped[str] = mapped_column(String(1000))
+
+
+class Submission(Base):
+    """A user-proposed challenge waiting for a dev to approve or reject it."""
+
+    __tablename__ = "submissions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    lang: Mapped[str] = mapped_column(String(16))
+    difficulty: Mapped[str] = mapped_column(String(8))
+    error_type: Mapped[str] = mapped_column(String(32))
+    description: Mapped[str] = mapped_column(String(500))
+    code: Mapped[str] = mapped_column(Text)
+    bug_line: Mapped[int] = mapped_column(Integer)
+    fixed: Mapped[str] = mapped_column(String(500))
+    hint: Mapped[str] = mapped_column(String(500))
+    expected_output: Mapped[str] = mapped_column(String(1000))
+    xp: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(8), default="pending", index=True)  # pending | approved | rejected
+    reject_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    challenge_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # set when approved
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )

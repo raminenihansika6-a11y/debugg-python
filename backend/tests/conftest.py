@@ -26,7 +26,9 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override
-    yield TestClient(app)
+    test_client = TestClient(app)
+    test_client.Session = Session  # lets tests reach the database directly
+    yield test_client
     app.dependency_overrides.clear()
 
 
@@ -49,3 +51,20 @@ def fake_judge():
     fake = Fake()
     app.dependency_overrides[get_judge] = lambda: fake
     return fake
+
+
+@pytest.fixture()
+def dev_headers(client):
+    """A logged-in dev account (promoted straight in the database, like the env-var seed does)."""
+    from app.models import User
+    r = client.post("/auth/register", json={"name": "Dev", "email": "dev@example.com", "password": "secret123"})
+    with client.Session() as db:
+        db.query(User).filter_by(email="dev@example.com").one().role = "dev"
+        db.commit()
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.fixture()
+def other_headers(client):
+    r = client.post("/auth/register", json={"name": "Other", "email": "other@example.com", "password": "secret123"})
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
