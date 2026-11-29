@@ -1,24 +1,28 @@
 import AuthPage from "./AuthPage";
+import ChallengeList from "./ChallengeList";
+import ChallengePage from "./ChallengePage";
 import { useAuth } from "./auth";
+import { challengeIdFrom, useRoute } from "./router";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
+  const route = useRoute();
   if (loading) return <p className="muted center">Loading…</p>;
   if (!user) return <AuthPage />;
 
-  // Placeholder home screen: proves login works end to end. The real dashboard comes next.
+  const challengeId = challengeIdFrom(route);
   return (
-    <main className="auth-wrap">
-      <section className="card auth-card">
-        <h1 className="display">
-          {user.avatar} Hi, {user.name}!
-        </h1>
-        <p className="muted">{user.role === "dev" ? "Developer account" : "You're logged in."}</p>
-        <p>
-          <strong>{user.xp}</strong> XP · <strong>{user.solved}</strong> solved · 🔥 <strong>{user.streak}</strong> day streak
-        </p>
-        <button className="btn-lime" onClick={logout}>Log out</button>
-      </section>
-    </main>
+    <>
+      <header className="topbar">
+        <a href="#/" className="display logo">🐛 Debugg</a>
+        <span>
+          {user.avatar} {user.name} · <strong>{user.xp}</strong> XP · 🔥 {user.streak}
+        </span>
+        <button className="link" onClick={logout}>Log out</button>
+      </header>
+      <main className="page">
+        {challengeId !== null ? <ChallengePage id={challengeId} /> : <ChallengeList />}
+      </main>
+    </>
   );
 }

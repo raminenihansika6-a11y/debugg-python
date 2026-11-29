@@ -59,3 +59,25 @@ export async function request<T>(path: string, options: { method?: string; body?
   if (!res.ok) throw new ApiError(res.status, messageFrom(data?.detail));
   return data as T;
 }
+
+export interface Challenge {
+  id: number;
+  lang: string;
+  difficulty: "easy" | "medium" | "hard";
+  error_type: string;
+  title: string;
+  xp: number;
+  description: string;
+  lines: string[];
+}
+
+/** Result of /run (no scoring) and /solve (scoring). The answer fields are only set after a correct /solve. */
+export interface SolveResult {
+  correct: boolean;
+  output: string;
+  xp_gained: number;
+  already_solved: boolean;
+  bug_line: number | null;
+  fixed: string | null;
+  user: User | null;
+}

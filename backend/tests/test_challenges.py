@@ -98,3 +98,29 @@ def test_html_challenges_are_checked_by_the_fixed_line_without_judge0(client, au
     r = client.post(f"/challenges/{c.id}/solve", json={"lines": right}, headers=auth_headers).json()
     assert r["correct"] and r["xp_gained"] == c.xp
     assert not hasattr(fake_judge, "last")  # Judge0 never called for HTML
+
+
+# ---- /run: test a fix without scoring ----
+
+def test_run_checks_a_fix_but_never_awards_xp_or_reveals_the_answer(client, auth_headers, fake_judge):
+    lines = fixed_lines(client, auth_headers, PY, 1, "    for i in range(1, 6):")
+    r = client.post(f"/challenges/{PY}/run", json={"lines": lines}, headers=auth_headers).json()
+    assert r["correct"] is True and r["xp_gained"] == 0
+    assert r["fixed"] is None and r["bug_line"] is None and r["user"] is None
+    me = client.get("/auth/me", headers=auth_headers).json()
+    assert (me["xp"], me["solved"], me["streak"], me["solved_challenges"]) == (0, 0, 0, [])
+
+
+def test_run_reports_a_wrong_fix(client, auth_headers, fake_judge):
+    fake_judge.result = JudgeResult(stdout="0\n1\n2\n3\n4")
+    lines = client.get(f"/challenges/{PY}", headers=auth_headers).json()["lines"]
+    r = client.post(f"/challenges/{PY}/run", json={"lines": lines}, headers=auth_headers).json()
+    assert r["correct"] is False and "Expected" in r["output"]
+
+
+def test_run_has_the_same_guards_as_solve(client, auth_headers, fake_judge):
+    assert client.post(f"/challenges/{PY}/run", json={"lines": ["x"]}).status_code == 401
+    lines = client.get(f"/challenges/{PY}", headers=auth_headers).json()["lines"]
+    lines[2] = 'print("1\\n2\\n3\\n4\\n5")'
+    assert client.post(f"/challenges/{PY}/run", json={"lines": lines}, headers=auth_headers).status_code == 422
+    assert client.post("/challenges/9999/run", json={"lines": lines}, headers=auth_headers).status_code == 404

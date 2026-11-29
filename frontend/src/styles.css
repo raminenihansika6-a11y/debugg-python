@@ -25,3 +25,40 @@ input:focus { outline: 2px solid var(--cyan); }
 .btn-lime:disabled { opacity: 0.6; cursor: wait; }
 .link { background: none; border: 0; color: var(--cyan); cursor: pointer; font: inherit; }
 .error { color: var(--red); margin: 0; font-size: 14px; }
+
+/* ---- app shell, list and challenge page ---- */
+:root { --card2: #1c1c35; --green: #22c55e; --orange: #ff7b2c; --yellow: #ffe03b; --mono: "JetBrains Mono", Consolas, monospace; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--border); }
+.logo { color: var(--lime); text-decoration: none; font-size: 22px; }
+.page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.center-text { text-align: center; margin-top: 20vh; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.toolbar .display { margin-right: auto; }
+select { background: #0f0f1d; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.challenge-card { text-align: left; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+.challenge-card:hover { border-color: var(--lime); }
+.row { display: flex; align-items: center; gap: 10px; }
+.solved { margin-left: auto; }
+.tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.tag-easy { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+.tag-medium { background: rgba(255, 224, 59, 0.15); color: var(--yellow); }
+.tag-hard { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+.two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 12px; }
+@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.code-card { padding: 12px 8px; font-family: var(--mono); font-size: 13px; }
+.code-line { display: flex; width: 100%; background: none; border: 0; color: var(--text); font: inherit; text-align: left; padding: 3px 8px; border-radius: 6px; cursor: pointer; white-space: pre; }
+.code-line:hover { background: rgba(255, 255, 255, 0.05); }
+.code-line.selected { background: rgba(0, 229, 255, 0.12); outline: 1px solid var(--cyan); }
+.code-line.correct { background: rgba(34, 197, 94, 0.18); }
+.ln { color: var(--muted); width: 28px; flex: none; font-size: 11px; user-select: none; }
+textarea { width: 100%; margin: 10px 0; background: var(--bg); border: 1.5px solid var(--lime); border-radius: 10px; padding: 12px; color: var(--text); font-family: var(--mono); font-size: 13px; resize: vertical; }
+.btn-ghost { background: none; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font: inherit; cursor: pointer; }
+.hint { color: var(--yellow); margin: 10px 0 0; }
+.output { margin: 0; padding: 12px; border-radius: 10px; font-family: var(--mono); font-size: 13px; white-space: pre-wrap; border: 1px solid; }
+.output.ok { color: var(--green); border-color: var(--green); }
+.output.bad { color: var(--red); border-color: var(--red); }
+.timer { font-weight: 800; border: 1.5px solid currentColor; border-radius: 999px; padding: 3px 12px; }
+.t-green { color: var(--green); } .t-orange { color: var(--orange); } .t-red { color: var(--red); }
+.celebrate { text-align: center; border-color: var(--lime); }

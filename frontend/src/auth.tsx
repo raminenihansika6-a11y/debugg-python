@@ -7,6 +7,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  updateUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: async (email, password) => finish(await request<AuthResponse>("/auth/login", { body: { email, password } })),
     register: async (name, email, password) =>
       finish(await request<AuthResponse>("/auth/register", { body: { name, email, password } })),
+    updateUser: setUser,
     logout: () => {
       setToken(null);
       setUser(null);
