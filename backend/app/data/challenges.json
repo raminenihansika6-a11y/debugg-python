@@ -1,0 +1,1355 @@
+[
+ {
+  "id": 101,
+  "lang": "Python",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Off-by-one Loop",
+  "xp": 50,
+  "description": "This function should print numbers 1 to 5, but the output is wrong.",
+  "lines": [
+   "def print_numbers():",
+   "    for i in range(0, 5):",
+   "        print(i)",
+   "",
+   "print_numbers()"
+  ],
+  "bugLine": 1,
+  "fixed": "    for i in range(1, 6):",
+  "hint": "range() is exclusive of the end. Also check the start value!",
+  "expectedOutput": "1\n2\n3\n4\n5"
+ },
+ {
+  "id": 102,
+  "lang": "Python",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Broken Factorial",
+  "xp": 80,
+  "description": "Recursive factorial always returns 0. Fix the base case.",
+  "lines": [
+   "def factorial(n):",
+   "    if n == 0:",
+   "        return 0",
+   "    return n * factorial(n - 1)",
+   "",
+   "print(factorial(5))"
+  ],
+  "bugLine": 2,
+  "fixed": "        return 1",
+  "hint": "0! is 1, not 0. That's the base case of any factorial.",
+  "expectedOutput": "120"
+ },
+ {
+  "id": 103,
+  "lang": "Python",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Index Out of Range",
+  "xp": 120,
+  "description": "Accessing the last element crashes. Why?",
+  "lines": [
+   "def last_item(lst):",
+   "    return lst[len(lst)]",
+   "",
+   "print(last_item([10, 20, 30]))"
+  ],
+  "bugLine": 1,
+  "fixed": "    return lst[len(lst) - 1]",
+  "hint": "Lists are 0-indexed. len=3 means last index is 2.",
+  "expectedOutput": "30"
+ },
+ {
+  "id": 104,
+  "lang": "Python",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Colon",
+  "xp": 40,
+  "description": "This function definition has a syntax error. Spot it.",
+  "lines": [
+   "def greet(name)",
+   "    print('Hello, ' + name)",
+   "",
+   "greet('World')"
+  ],
+  "bugLine": 0,
+  "fixed": "def greet(name):",
+  "hint": "Python function definitions need a specific punctuation at the end.",
+  "expectedOutput": "Hello, World"
+ },
+ {
+  "id": 105,
+  "lang": "Python",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Wrong String Reverse",
+  "xp": 70,
+  "description": "This should reverse a string but returns the original.",
+  "lines": [
+   "def reverse_str(s):",
+   "    return s[::1]",
+   "",
+   "print(reverse_str('hello'))"
+  ],
+  "bugLine": 1,
+  "fixed": "    return s[::-1]",
+  "hint": "Slicing step of 1 goes forward. What step goes backward?",
+  "expectedOutput": "olleh"
+ },
+ {
+  "id": 106,
+  "lang": "Python",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Sum of List Bug",
+  "xp": 75,
+  "description": "Should return sum of all numbers but always returns 0.",
+  "lines": [
+   "def sum_list(nums):",
+   "    total = 0",
+   "    for n in nums:",
+   "        total = n",
+   "    return total",
+   "",
+   "print(sum_list([1,2,3,4]))"
+  ],
+  "bugLine": 3,
+  "fixed": "        total += n",
+  "hint": "You're replacing total each time instead of adding to it.",
+  "expectedOutput": "10"
+ },
+ {
+  "id": 107,
+  "lang": "Python",
+  "difficulty": "hard",
+  "errorType": "Exception",
+  "title": "Division by Zero",
+  "xp": 110,
+  "description": "This calculator crashes on division. Add a guard.",
+  "lines": [
+   "def divide(a, b):",
+   "    return a / b",
+   "",
+   "print(divide(10, 0))"
+  ],
+  "bugLine": 1,
+  "fixed": "    return a / b if b != 0 else 'Error: Division by zero'",
+  "hint": "Check if b is zero before dividing.",
+  "expectedOutput": "Error: Division by zero"
+ },
+ {
+  "id": 108,
+  "lang": "Python",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Indentation Error",
+  "xp": 45,
+  "description": "Python is very strict about indentation. Find the mistake.",
+  "lines": [
+   "def check(x):",
+   "    if x > 0:",
+   "    print('Positive')",
+   "    else:",
+   "        print('Non-positive')"
+  ],
+  "bugLine": 2,
+  "fixed": "        print('Positive')",
+  "hint": "The print inside the if block needs more indentation.",
+  "expectedOutput": "Positive"
+ },
+ {
+  "id": 109,
+  "lang": "Python",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Palindrome Check Fail",
+  "xp": 130,
+  "description": "This should return True for palindromes but always returns False.",
+  "lines": [
+   "def is_palindrome(s):",
+   "    return s == s[1:]",
+   "",
+   "print(is_palindrome('racecar'))"
+  ],
+  "bugLine": 1,
+  "fixed": "    return s == s[::-1]",
+  "hint": "s[1:] just removes the first character. How do you reverse a string?",
+  "expectedOutput": "True"
+ },
+ {
+  "id": 110,
+  "lang": "Python",
+  "difficulty": "medium",
+  "errorType": "Runtime",
+  "title": "Key Error in Dict",
+  "xp": 85,
+  "description": "Accessing a missing dictionary key crashes the program.",
+  "lines": [
+   "data = {'name': 'Alice'}",
+   "age = data['age']",
+   "print(age)"
+  ],
+  "bugLine": 1,
+  "fixed": "age = data.get('age', 'Not found')",
+  "hint": "Use .get() with a default value instead of direct key access.",
+  "expectedOutput": "Not found"
+ },
+ {
+  "id": 201,
+  "lang": "JavaScript",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Broken Factorial",
+  "xp": 80,
+  "description": "Recursive factorial always returns 0. Fix the base case.",
+  "lines": [
+   "function factorial(n) {",
+   "  if (n === 0) return 0;",
+   "  return n * factorial(n - 1);",
+   "}",
+   "console.log(factorial(5));"
+  ],
+  "bugLine": 1,
+  "fixed": "  if (n === 0) return 1;",
+  "hint": "What is the mathematical value of 0!?",
+  "expectedOutput": "120"
+ },
+ {
+  "id": 202,
+  "lang": "JavaScript",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Bracket",
+  "xp": 45,
+  "description": "This arrow function won't run. Find the syntax issue.",
+  "lines": [
+   "const greet = (name) => {",
+   "  console.log('Hello, ' + name);",
+   "",
+   "greet('World');"
+  ],
+  "bugLine": 2,
+  "fixed": "};",
+  "hint": "Arrow functions with curly braces need a closing brace.",
+  "expectedOutput": "Hello, World"
+ },
+ {
+  "id": 203,
+  "lang": "JavaScript",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Array Sum Wrong",
+  "xp": 75,
+  "description": "Should sum all array elements but returns NaN.",
+  "lines": [
+   "function sumArray(arr) {",
+   "  let total = 0;",
+   "  arr.forEach(n => total = n);",
+   "  return total;",
+   "}",
+   "console.log(sumArray([1,2,3,4]));"
+  ],
+  "bugLine": 2,
+  "fixed": "  arr.forEach(n => total += n);",
+  "hint": "You're assigning n to total each time, not adding.",
+  "expectedOutput": "10"
+ },
+ {
+  "id": 204,
+  "lang": "JavaScript",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Async Await Missing",
+  "xp": 130,
+  "description": "This async function doesn't wait for the result.",
+  "lines": [
+   "async function getData() {",
+   "  const res = fetch('https://api.example.com/data');",
+   "  const json = await res.json();",
+   "  return json;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  const res = await fetch('https://api.example.com/data');",
+  "hint": "fetch() returns a Promise — you need to await it before calling .json().",
+  "expectedOutput": "[object Object]"
+ },
+ {
+  "id": 205,
+  "lang": "JavaScript",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Undefined Variable",
+  "xp": 50,
+  "description": "This code crashes because a variable is used before declaration.",
+  "lines": [
+   "function sayHi() {",
+   "  console.log(message);",
+   "  const message = 'Hi!';",
+   "}",
+   "sayHi();"
+  ],
+  "bugLine": 1,
+  "fixed": "  console.log('Hi!');",
+  "hint": "const variables are not hoisted. Use the value directly or move the declaration up.",
+  "expectedOutput": "Hi!"
+ },
+ {
+  "id": 206,
+  "lang": "JavaScript",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Wrong Comparison",
+  "xp": 80,
+  "description": "The equality check always returns false even for equal values.",
+  "lines": [
+   "function isEqual(a, b) {",
+   "  return a === b;",
+   "}",
+   "console.log(isEqual('5', 5));"
+  ],
+  "bugLine": 1,
+  "fixed": "  return a == b;",
+  "hint": "=== checks type AND value. == checks only value.",
+  "expectedOutput": "true"
+ },
+ {
+  "id": 207,
+  "lang": "JavaScript",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Cannot Read Property",
+  "xp": 120,
+  "description": "Accessing property on undefined crashes the app.",
+  "lines": [
+   "const user = null;",
+   "console.log(user.name);"
+  ],
+  "bugLine": 1,
+  "fixed": "console.log(user?.name ?? 'No user');",
+  "hint": "Use optional chaining ?. to safely access properties on null/undefined.",
+  "expectedOutput": "No user"
+ },
+ {
+  "id": 208,
+  "lang": "JavaScript",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "String to Number",
+  "xp": 70,
+  "description": "Adding numbers but getting string concatenation instead.",
+  "lines": [
+   "function add(a, b) {",
+   "  return a + b;",
+   "}",
+   "console.log(add('5', 3));"
+  ],
+  "bugLine": 1,
+  "fixed": "  return Number(a) + Number(b);",
+  "hint": "When one operand is a string, + does concatenation. Convert first.",
+  "expectedOutput": "8"
+ },
+ {
+  "id": 209,
+  "lang": "JavaScript",
+  "difficulty": "easy",
+  "errorType": "Logic",
+  "title": "Off by One Filter",
+  "xp": 55,
+  "description": "Should return numbers greater than 3 but misses some.",
+  "lines": [
+   "const nums = [1,2,3,4,5];",
+   "const result = nums.filter(n => n > 4);",
+   "console.log(result);"
+  ],
+  "bugLine": 1,
+  "fixed": "const result = nums.filter(n => n > 3);",
+  "hint": "Check the filter condition — should it be > 3 or > 4?",
+  "expectedOutput": "[4, 5]"
+ },
+ {
+  "id": 210,
+  "lang": "JavaScript",
+  "difficulty": "hard",
+  "errorType": "Exception",
+  "title": "JSON Parse Error",
+  "xp": 115,
+  "description": "Parsing invalid JSON crashes the program. Add error handling.",
+  "lines": [
+   "function parseData(str) {",
+   "  return JSON.parse(str);",
+   "}",
+   "console.log(parseData('not json'));"
+  ],
+  "bugLine": 1,
+  "fixed": "  try { return JSON.parse(str); } catch(e) { return 'Invalid JSON'; }",
+  "hint": "Wrap JSON.parse in a try/catch block to handle invalid input.",
+  "expectedOutput": "Invalid JSON"
+ },
+ {
+  "id": 301,
+  "lang": "Java",
+  "difficulty": "easy",
+  "errorType": "Compile",
+  "title": "Missing Semicolon",
+  "xp": 40,
+  "description": "This Java snippet won't compile. Spot the single missing character.",
+  "lines": [
+   "public class Hello {",
+   "    public static void main(String[] args) {",
+   "        System.out.println(\"Hello World\")",
+   "    }",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "        System.out.println(\"Hello World\");",
+  "hint": "Every Java statement must end with a specific terminator.",
+  "expectedOutput": "Hello World"
+ },
+ {
+  "id": 302,
+  "lang": "Java",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Wrong Array Index",
+  "xp": 80,
+  "description": "Should print the last element but throws ArrayIndexOutOfBoundsException.",
+  "lines": [
+   "int[] arr = {10, 20, 30, 40};",
+   "System.out.println(arr[arr.length]);"
+  ],
+  "bugLine": 1,
+  "fixed": "System.out.println(arr[arr.length - 1]);",
+  "hint": "Arrays are 0-indexed. Last index is length - 1.",
+  "expectedOutput": "40"
+ },
+ {
+  "id": 303,
+  "lang": "Java",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Null Pointer Exception",
+  "xp": 120,
+  "description": "This crashes with NullPointerException. Fix the null check.",
+  "lines": [
+   "String name = null;",
+   "System.out.println(name.length());"
+  ],
+  "bugLine": 1,
+  "fixed": "System.out.println(name != null ? name.length() : 0);",
+  "hint": "Always check if a String is null before calling methods on it.",
+  "expectedOutput": "0"
+ },
+ {
+  "id": 304,
+  "lang": "Java",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Wrong Method Signature",
+  "xp": 45,
+  "description": "The main method signature is wrong — JVM can't find it.",
+  "lines": [
+   "public class Main {",
+   "    public static void main(String args) {",
+   "        System.out.println(\"Running\");",
+   "    }",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "    public static void main(String[] args) {",
+  "hint": "The args parameter must be an array of Strings.",
+  "expectedOutput": "Running"
+ },
+ {
+  "id": 305,
+  "lang": "Java",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Integer Division",
+  "xp": 75,
+  "description": "Should print 2.5 but prints 2 instead.",
+  "lines": [
+   "int a = 5, b = 2;",
+   "double result = a / b;",
+   "System.out.println(result);"
+  ],
+  "bugLine": 1,
+  "fixed": "double result = (double) a / b;",
+  "hint": "Dividing two ints gives an int. Cast one to double first.",
+  "expectedOutput": "2.5"
+ },
+ {
+  "id": 306,
+  "lang": "Java",
+  "difficulty": "hard",
+  "errorType": "Exception",
+  "title": "Stack Overflow",
+  "xp": 130,
+  "description": "Infinite recursion causes StackOverflowError. Fix the base case.",
+  "lines": [
+   "public static int sum(int n) {",
+   "    return n + sum(n - 1);",
+   "}",
+   "System.out.println(sum(5));"
+  ],
+  "bugLine": 0,
+  "fixed": "public static int sum(int n) {\n    if (n <= 0) return 0;",
+  "hint": "A recursive function needs a base case to stop recursion.",
+  "expectedOutput": "15"
+ },
+ {
+  "id": 307,
+  "lang": "Java",
+  "difficulty": "easy",
+  "errorType": "Compile",
+  "title": "Missing Return",
+  "xp": 50,
+  "description": "The compiler complains about a missing return statement.",
+  "lines": [
+   "public static int double_val(int x) {",
+   "    int result = x * 2;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    return result;\n}",
+  "hint": "Non-void methods must return a value on all code paths.",
+  "expectedOutput": "20"
+ },
+ {
+  "id": 308,
+  "lang": "Java",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "String Comparison Bug",
+  "xp": 85,
+  "description": "String comparison always returns false even for equal strings.",
+  "lines": [
+   "String a = new String(\"hello\");",
+   "String b = new String(\"hello\");",
+   "System.out.println(a == b);"
+  ],
+  "bugLine": 2,
+  "fixed": "System.out.println(a.equals(b));",
+  "hint": "== compares references, not content. Use .equals() for Strings.",
+  "expectedOutput": "true"
+ },
+ {
+  "id": 309,
+  "lang": "Java",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Class Cast Exception",
+  "xp": 115,
+  "description": "Casting the wrong type causes a ClassCastException.",
+  "lines": [
+   "Object obj = Integer.valueOf(42);",
+   "String str = (String) obj;",
+   "System.out.println(str);"
+  ],
+  "bugLine": 1,
+  "fixed": "String str = obj.toString();",
+  "hint": "You can't cast an Integer to a String. Use .toString() instead.",
+  "expectedOutput": "42"
+ },
+ {
+  "id": 310,
+  "lang": "Java",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Infinite While Loop",
+  "xp": 90,
+  "description": "This loop never terminates. Find why.",
+  "lines": [
+   "int i = 0;",
+   "while (i < 5) {",
+   "    System.out.println(i);",
+   "    i--;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    i++;",
+  "hint": "i-- decrements i, making it go negative forever. Should it go up?",
+  "expectedOutput": "0\n1\n2\n3\n4"
+ },
+ {
+  "id": 401,
+  "lang": "C",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Semicolon",
+  "xp": 40,
+  "description": "This C program won't compile. Find the missing character.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    printf(\"Hello World\")",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    printf(\"Hello World\");",
+  "hint": "Every C statement must end with a semicolon.",
+  "expectedOutput": "Hello World"
+ },
+ {
+  "id": 402,
+  "lang": "C",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Wrong Format Specifier",
+  "xp": 75,
+  "description": "Printing a float but getting garbage value.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    float x = 3.14;",
+   "    printf(\"%d\\n\", x);",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    printf(\"%f\\n\", x);",
+  "hint": "Use %f for float, %d is for integers only.",
+  "expectedOutput": "3.140000"
+ },
+ {
+  "id": 403,
+  "lang": "C",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Null Pointer Dereference",
+  "xp": 130,
+  "description": "Dereferencing a NULL pointer causes a segfault.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    int *ptr = NULL;",
+   "    printf(\"%d\", *ptr);",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    if (ptr != NULL) printf(\"%d\", *ptr);",
+  "hint": "Always check if a pointer is NULL before dereferencing it.",
+  "expectedOutput": "(no output — safe exit)"
+ },
+ {
+  "id": 404,
+  "lang": "C",
+  "difficulty": "easy",
+  "errorType": "Compile",
+  "title": "Undeclared Variable",
+  "xp": 45,
+  "description": "Using a variable without declaring it first.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    x = 10;",
+   "    printf(\"%d\", x);",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    int x = 10;",
+  "hint": "In C, you must declare a variable's type before using it.",
+  "expectedOutput": "10"
+ },
+ {
+  "id": 405,
+  "lang": "C",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Off-by-one in Array",
+  "xp": 80,
+  "description": "Writing past the array boundary causes undefined behavior.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    int arr[5];",
+   "    for(int i=0; i<=5; i++) arr[i]=i;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    for(int i=0; i<5; i++) arr[i]=i;",
+  "hint": "Array of size 5 has indices 0–4. <= 5 goes one too far.",
+  "expectedOutput": "(no crash)"
+ },
+ {
+  "id": 406,
+  "lang": "C",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Memory Leak",
+  "xp": 120,
+  "description": "Allocated memory is never freed — always free what you malloc.",
+  "lines": [
+   "#include <stdlib.h>",
+   "int main() {",
+   "    int *p = malloc(sizeof(int));",
+   "    *p = 42;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 4,
+  "fixed": "    free(p);\n    return 0;",
+  "hint": "Every malloc() must have a corresponding free() before the program exits.",
+  "expectedOutput": "(no memory leak)"
+ },
+ {
+  "id": 407,
+  "lang": "C",
+  "difficulty": "easy",
+  "errorType": "Logic",
+  "title": "Wrong Return Type",
+  "xp": 50,
+  "description": "Function should return int but implicitly returns nothing.",
+  "lines": [
+   "#include <stdio.h>",
+   "int add(int a, int b) {",
+   "    int result = a + b;",
+   "}",
+   "int main() { printf(\"%d\", add(2,3)); }"
+  ],
+  "bugLine": 3,
+  "fixed": "    return result;\n}",
+  "hint": "Non-void functions must explicitly return a value.",
+  "expectedOutput": "5"
+ },
+ {
+  "id": 408,
+  "lang": "C",
+  "difficulty": "medium",
+  "errorType": "Syntax",
+  "title": "Missing Include",
+  "xp": 65,
+  "description": "printf is used but the required header is missing.",
+  "lines": [
+   "int main() {",
+   "    printf(\"Hello\");",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 0,
+  "fixed": "#include <stdio.h>\nint main() {",
+  "hint": "printf lives in stdio.h — you must include it.",
+  "expectedOutput": "Hello"
+ },
+ {
+  "id": 409,
+  "lang": "C",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Pointer Arithmetic Bug",
+  "xp": 125,
+  "description": "Should print second element via pointer but prints wrong value.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    int arr[] = {10,20,30};",
+   "    int *p = arr;",
+   "    printf(\"%d\", *p+1);",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 4,
+  "fixed": "    printf(\"%d\", *(p+1));",
+  "hint": "*p+1 adds 1 to the value. *(p+1) moves the pointer then dereferences.",
+  "expectedOutput": "20"
+ },
+ {
+  "id": 410,
+  "lang": "C",
+  "difficulty": "medium",
+  "errorType": "Runtime",
+  "title": "scanf Buffer Overflow",
+  "xp": 90,
+  "description": "Reading unbounded string input can overflow the buffer.",
+  "lines": [
+   "#include <stdio.h>",
+   "int main() {",
+   "    char name[10];",
+   "    scanf(\"%s\", name);",
+   "    printf(\"%s\", name);",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    scanf(\"%9s\", name);",
+  "hint": "Limit scanf string input to buffer size - 1 to prevent overflow.",
+  "expectedOutput": "(safe input)"
+ },
+ {
+  "id": 501,
+  "lang": "C++",
+  "difficulty": "easy",
+  "errorType": "Compile",
+  "title": "Missing Namespace",
+  "xp": 40,
+  "description": "cout is used without the correct namespace.",
+  "lines": [
+   "#include <iostream>",
+   "int main() {",
+   "    cout << \"Hello\" << endl;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    std::cout << \"Hello\" << std::endl;",
+  "hint": "cout lives in the std namespace. Use std::cout or add 'using namespace std;'",
+  "expectedOutput": "Hello"
+ },
+ {
+  "id": 502,
+  "lang": "C++",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Wrong Vector Access",
+  "xp": 80,
+  "description": "Accessing out-of-bounds index on a vector causes undefined behavior.",
+  "lines": [
+   "#include <vector>",
+   "#include <iostream>",
+   "int main() {",
+   "    std::vector<int> v = {1,2,3};",
+   "    std::cout << v[5];",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 4,
+  "fixed": "    std::cout << v.at(2);",
+  "hint": "Use .at() for bounds-checked access. Index 5 doesn't exist in a 3-element vector.",
+  "expectedOutput": "3"
+ },
+ {
+  "id": 503,
+  "lang": "C++",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Dangling Pointer",
+  "xp": 130,
+  "description": "Pointer used after the object it points to was deleted.",
+  "lines": [
+   "int* p = new int(42);",
+   "delete p;",
+   "std::cout << *p;"
+  ],
+  "bugLine": 2,
+  "fixed": "p = nullptr; // don't use after delete",
+  "hint": "After delete, the pointer is dangling. Set it to nullptr immediately.",
+  "expectedOutput": "(safe — no use after delete)"
+ },
+ {
+  "id": 504,
+  "lang": "C++",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Header",
+  "xp": 45,
+  "description": "Using string without including the right header.",
+  "lines": [
+   "int main() {",
+   "    std::string name = \"Alice\";",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 0,
+  "fixed": "#include <string>\nint main() {",
+  "hint": "std::string requires #include <string>.",
+  "expectedOutput": "(compiles successfully)"
+ },
+ {
+  "id": 505,
+  "lang": "C++",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Integer Overflow",
+  "xp": 85,
+  "description": "Multiplying large ints causes overflow and wrong result.",
+  "lines": [
+   "#include <iostream>",
+   "int main() {",
+   "    int a = 100000, b = 100000;",
+   "    int result = a * b;",
+   "    std::cout << result;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    long long result = (long long)a * b;",
+  "hint": "int can't hold 10^10. Use long long and cast before multiplying.",
+  "expectedOutput": "10000000000"
+ },
+ {
+  "id": 506,
+  "lang": "C++",
+  "difficulty": "hard",
+  "errorType": "Exception",
+  "title": "Bad Alloc Not Caught",
+  "xp": 120,
+  "description": "new can throw std::bad_alloc if allocation fails — handle it.",
+  "lines": [
+   "#include <iostream>",
+   "int main() {",
+   "    int* arr = new int[999999999];",
+   "    delete[] arr;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    int* arr = nullptr;\n    try { arr = new int[999999999]; } catch(std::bad_alloc&) { std::cout << \"Alloc failed\"; return 1; }",
+  "hint": "Wrap large allocations in try/catch for std::bad_alloc.",
+  "expectedOutput": "Alloc failed"
+ },
+ {
+  "id": 507,
+  "lang": "C++",
+  "difficulty": "easy",
+  "errorType": "Logic",
+  "title": "Wrong Increment",
+  "xp": 50,
+  "description": "Loop prints one too few iterations.",
+  "lines": [
+   "#include <iostream>",
+   "int main() {",
+   "    for(int i=1; i<5; i++)",
+   "        std::cout << i << \" \";",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "    for(int i=1; i<=5; i++)",
+  "hint": "i<5 stops before 5. Should it include 5?",
+  "expectedOutput": "1 2 3 4 5"
+ },
+ {
+  "id": 508,
+  "lang": "C++",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Copy vs Reference",
+  "xp": 90,
+  "description": "Function modifies a copy, original stays unchanged.",
+  "lines": [
+   "#include <iostream>",
+   "void addTen(int x) { x += 10; }",
+   "int main() {",
+   "    int n = 5;",
+   "    addTen(n);",
+   "    std::cout << n;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "void addTen(int& x) { x += 10; }",
+  "hint": "Pass by reference (&) to modify the original variable.",
+  "expectedOutput": "15"
+ },
+ {
+  "id": 509,
+  "lang": "C++",
+  "difficulty": "hard",
+  "errorType": "Runtime",
+  "title": "Double Delete",
+  "xp": 125,
+  "description": "Deleting the same pointer twice causes undefined behavior.",
+  "lines": [
+   "int* p = new int(10);",
+   "int* q = p;",
+   "delete p;",
+   "delete q;"
+  ],
+  "bugLine": 3,
+  "fixed": "q = nullptr; // don't delete twice",
+  "hint": "p and q point to the same memory. Only delete once, then nullptr.",
+  "expectedOutput": "(no crash)"
+ },
+ {
+  "id": 510,
+  "lang": "C++",
+  "difficulty": "medium",
+  "errorType": "Compile",
+  "title": "Const Violation",
+  "xp": 75,
+  "description": "Trying to modify a const variable.",
+  "lines": [
+   "#include <iostream>",
+   "int main() {",
+   "    const int x = 10;",
+   "    x = 20;",
+   "    std::cout << x;",
+   "    return 0;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "    // x = 20; // cannot modify const",
+  "hint": "const variables cannot be reassigned after initialization.",
+  "expectedOutput": "10"
+ },
+ {
+  "id": 601,
+  "lang": "HTML",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Unclosed Tag",
+  "xp": 35,
+  "description": "This paragraph tag is never closed — fix the structure.",
+  "lines": [
+   "<html>",
+   "<body>",
+   "  <p>Hello World",
+   "</body>",
+   "</html>"
+  ],
+  "bugLine": 2,
+  "fixed": "  <p>Hello World</p>",
+  "hint": "Every opening <p> tag needs a matching </p> closing tag.",
+  "expectedOutput": "<p>Hello World</p>"
+ },
+ {
+  "id": 602,
+  "lang": "HTML",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Alt Attribute",
+  "xp": 35,
+  "description": "Images must have alt attributes for accessibility.",
+  "lines": [
+   "<img src=\"logo.png\">"
+  ],
+  "bugLine": 0,
+  "fixed": "<img src=\"logo.png\" alt=\"Company Logo\">",
+  "hint": "The alt attribute describes the image for screen readers and broken loads.",
+  "expectedOutput": "<img src=\"logo.png\" alt=\"Company Logo\">"
+ },
+ {
+  "id": 603,
+  "lang": "HTML",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Broken Hyperlink",
+  "xp": 60,
+  "description": "This link opens in the same tab instead of a new one.",
+  "lines": [
+   "<a href=\"https://example.com\">Visit Site</a>"
+  ],
+  "bugLine": 0,
+  "fixed": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Visit Site</a>",
+  "hint": "Use target='_blank' to open in new tab. Add rel='noopener' for security.",
+  "expectedOutput": "Opens in new tab"
+ },
+ {
+  "id": 604,
+  "lang": "HTML",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Wrong Doctype",
+  "xp": 30,
+  "description": "The DOCTYPE declaration is incorrect for HTML5.",
+  "lines": [
+   "<!DOCTYPE HTML PUBLIC>",
+   "<html>",
+   "<head><title>Page</title></head>",
+   "</html>"
+  ],
+  "bugLine": 0,
+  "fixed": "<!DOCTYPE html>",
+  "hint": "HTML5 doctype is simply: <!DOCTYPE html> — no extra text.",
+  "expectedOutput": "<!DOCTYPE html>"
+ },
+ {
+  "id": 605,
+  "lang": "HTML",
+  "difficulty": "medium",
+  "errorType": "Syntax",
+  "title": "Form Missing Action",
+  "xp": 65,
+  "description": "This form submits nowhere — it's missing the action attribute.",
+  "lines": [
+   "<form method=\"POST\">",
+   "  <input type=\"text\" name=\"username\">",
+   "  <button type=\"submit\">Submit</button>",
+   "</form>"
+  ],
+  "bugLine": 0,
+  "fixed": "<form method=\"POST\" action=\"/submit\">",
+  "hint": "The action attribute tells the form where to send the data.",
+  "expectedOutput": "action=\"/submit\" present"
+ },
+ {
+  "id": 606,
+  "lang": "HTML",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Table Structure Bug",
+  "xp": 100,
+  "description": "Table rows are placed outside <tbody> — fix the structure.",
+  "lines": [
+   "<table>",
+   "  <tr><td>Row 1</td></tr>",
+   "  <tr><td>Row 2</td></tr>",
+   "</table>"
+  ],
+  "bugLine": 1,
+  "fixed": "  <tbody>\n    <tr><td>Row 1</td></tr>",
+  "hint": "Tables should wrap rows in <thead> or <tbody> for valid HTML.",
+  "expectedOutput": "Valid table structure"
+ },
+ {
+  "id": 607,
+  "lang": "HTML",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Input Missing Type",
+  "xp": 30,
+  "description": "Password field shows text instead of dots.",
+  "lines": [
+   "<input name=\"password\" placeholder=\"Enter password\">"
+  ],
+  "bugLine": 0,
+  "fixed": "<input type=\"password\" name=\"password\" placeholder=\"Enter password\">",
+  "hint": "Add type='password' to hide the input characters.",
+  "expectedOutput": "type=\"password\" present"
+ },
+ {
+  "id": 608,
+  "lang": "HTML",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Duplicate IDs",
+  "xp": 70,
+  "description": "Two elements share the same ID — IDs must be unique.",
+  "lines": [
+   "<div id=\"main\">First</div>",
+   "<div id=\"main\">Second</div>"
+  ],
+  "bugLine": 1,
+  "fixed": "<div id=\"secondary\">Second</div>",
+  "hint": "ID attributes must be unique on a page. Use class for shared styling.",
+  "expectedOutput": "Unique IDs"
+ },
+ {
+  "id": 609,
+  "lang": "HTML",
+  "difficulty": "medium",
+  "errorType": "Syntax",
+  "title": "Unquoted Attribute",
+  "xp": 55,
+  "description": "Attribute values should always be quoted in HTML.",
+  "lines": [
+   "<div class=container id=main>Content</div>"
+  ],
+  "bugLine": 0,
+  "fixed": "<div class=\"container\" id=\"main\">Content</div>",
+  "hint": "Wrap all attribute values in double quotes.",
+  "expectedOutput": "class=\"container\" id=\"main\""
+ },
+ {
+  "id": 610,
+  "lang": "HTML",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Script in Head Blocks Render",
+  "xp": 105,
+  "description": "Script in <head> without defer blocks page rendering.",
+  "lines": [
+   "<head>",
+   "  <script src='app.js'></script>",
+   "</head>",
+   "<body><p>Hello</p></body>"
+  ],
+  "bugLine": 1,
+  "fixed": "  <script src='app.js' defer></script>",
+  "hint": "Add 'defer' so the script loads after HTML parsing is complete.",
+  "expectedOutput": "defer attribute added"
+ },
+ {
+  "id": 701,
+  "lang": "CSS",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Semicolon",
+  "xp": 30,
+  "description": "A missing semicolon breaks all CSS rules after it.",
+  "lines": [
+   "p {",
+   "  color: red",
+   "  font-size: 16px;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  color: red;",
+  "hint": "Every CSS property-value pair must end with a semicolon.",
+  "expectedOutput": "color: red; present"
+ },
+ {
+  "id": 702,
+  "lang": "CSS",
+  "difficulty": "easy",
+  "errorType": "Logic",
+  "title": "Wrong Color Value",
+  "xp": 35,
+  "description": "Background is invisible because the color value is wrong.",
+  "lines": [
+   "div {",
+   "  background-color: #GGG;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  background-color: #CCC;",
+  "hint": "Hex colors use 0-9 and A-F only. G is not a valid hex digit.",
+  "expectedOutput": "background-color: #CCC;"
+ },
+ {
+  "id": 703,
+  "lang": "CSS",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Centering Not Working",
+  "xp": 70,
+  "description": "margin: auto doesn't center this div. Why?",
+  "lines": [
+   "div {",
+   "  margin: 0 auto;",
+   "  background: lime;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  width: 200px;\n  margin: 0 auto;",
+  "hint": "margin: auto only works if the element has an explicit width.",
+  "expectedOutput": "Centered div"
+ },
+ {
+  "id": 704,
+  "lang": "CSS",
+  "difficulty": "easy",
+  "errorType": "Syntax",
+  "title": "Missing Colon",
+  "xp": 30,
+  "description": "This rule won't apply because of a syntax error.",
+  "lines": [
+   ".box {",
+   "  display flex;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  display: flex;",
+  "hint": "CSS property and value are separated by a colon, not a space.",
+  "expectedOutput": "display: flex;"
+ },
+ {
+  "id": 705,
+  "lang": "CSS",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Z-index Not Working",
+  "xp": 75,
+  "description": "z-index has no effect on this element. Why?",
+  "lines": [
+   ".tooltip {",
+   "  z-index: 999;",
+   "  background: black;",
+   "}"
+  ],
+  "bugLine": 0,
+  "fixed": ".tooltip {\n  position: relative;",
+  "hint": "z-index only works on positioned elements (relative, absolute, fixed, sticky).",
+  "expectedOutput": "z-index works"
+ },
+ {
+  "id": 706,
+  "lang": "CSS",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Specificity War",
+  "xp": 110,
+  "description": "The red color won't apply because another selector is more specific.",
+  "lines": [
+   "div p { color: blue; }",
+   "p { color: red; }"
+  ],
+  "bugLine": 1,
+  "fixed": "div p { color: red; }",
+  "hint": "div p is more specific than p alone. Match the selector specificity.",
+  "expectedOutput": "color: red applied"
+ },
+ {
+  "id": 707,
+  "lang": "CSS",
+  "difficulty": "medium",
+  "errorType": "Syntax",
+  "title": "Invalid Unit",
+  "xp": 60,
+  "description": "This font size uses an invalid CSS unit.",
+  "lines": [
+   "h1 {",
+   "  font-size: 24pixel;",
+   "}"
+  ],
+  "bugLine": 1,
+  "fixed": "  font-size: 24px;",
+  "hint": "The correct unit is px, not pixel.",
+  "expectedOutput": "font-size: 24px;"
+ },
+ {
+  "id": 708,
+  "lang": "CSS",
+  "difficulty": "easy",
+  "errorType": "Logic",
+  "title": "Invisible Text",
+  "xp": 40,
+  "description": "Text is invisible because color matches background.",
+  "lines": [
+   "body {",
+   "  background: #000;",
+   "}",
+   "p {",
+   "  color: #000;",
+   "}"
+  ],
+  "bugLine": 4,
+  "fixed": "  color: #fff;",
+  "hint": "White text (#fff) on black background (#000) is readable.",
+  "expectedOutput": "color: #fff;"
+ },
+ {
+  "id": 709,
+  "lang": "CSS",
+  "difficulty": "hard",
+  "errorType": "Logic",
+  "title": "Flexbox Direction Bug",
+  "xp": 115,
+  "description": "Flex items stack vertically instead of horizontally.",
+  "lines": [
+   ".container {",
+   "  display: flex;",
+   "  flex-direction: column;",
+   "}"
+  ],
+  "bugLine": 2,
+  "fixed": "  flex-direction: row;",
+  "hint": "Default flex-direction is row (horizontal). Column stacks vertically.",
+  "expectedOutput": "Items in a row"
+ },
+ {
+  "id": 710,
+  "lang": "CSS",
+  "difficulty": "medium",
+  "errorType": "Logic",
+  "title": "Overflow Hidden Clip",
+  "xp": 80,
+  "description": "Content is being clipped unexpectedly.",
+  "lines": [
+   ".box {",
+   "  width: 200px;",
+   "  height: 100px;",
+   "  overflow: hidden;",
+   "}"
+  ],
+  "bugLine": 3,
+  "fixed": "  overflow: visible;",
+  "hint": "overflow: hidden clips content outside the box. Use visible to show it.",
+  "expectedOutput": "overflow: visible;"
+ }
+]
