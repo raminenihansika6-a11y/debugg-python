@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Compose stops with a clear error if SECRET_KEY is missing from your .env
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in a .env file (see .env.example)}
+      DEV_EMAIL: ${DEV_EMAIL:-}
+      DEV_PASSWORD: ${DEV_PASSWORD:-}
+    volumes:
+      - db-data:/data
+    restart: unless-stopped
+
+volumes:
+  db-data:
