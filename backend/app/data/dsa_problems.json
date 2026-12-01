@@ -1,0 +1,1798 @@
+[
+ {
+  "id": 1001,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Binary Search",
+  "title": "First Occurrence in a Sorted List",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Given a sorted list of integers (it may contain duplicates) and a target value, print the index of the FIRST occurrence of the target (0-based), or -1 if it is not in the list.\n\nInput:\nLine 1: n\nLine 2: n sorted integers\nLine 3: the target\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "When you find the target, is there possibly an earlier copy to its left?",
+  "lines": [
+   "import sys",
+   "",
+   "def first_index(a, t):",
+   "    lo, hi = 0, len(a) - 1",
+   "    while lo <= hi:",
+   "        mid = (lo + hi) // 2",
+   "        if a[mid] == t:",
+   "            return mid",
+   "        if a[mid] < t:",
+   "            lo = mid + 1",
+   "        else:",
+   "            hi = mid - 1",
+   "    return -1",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "a = list(map(int, data[1:1 + n]))",
+   "t = int(data[1 + n])",
+   "print(first_index(a, t))"
+  ],
+  "reference": "import sys\n\ndef first_index(a, t):\n    lo, hi = 0, len(a) - 1\n    ans = -1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == t:\n            ans = mid\n            hi = mid - 1\n        elif a[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return ans\n\ndata = sys.stdin.read().split()\nn = int(data[0])\na = list(map(int, data[1:1 + n]))\nt = int(data[1 + n])\nprint(first_index(a, t))\n",
+  "tests": [
+   {
+    "stdin": "5\n1 3 5 7 9\n7\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "6\n1 2 2 2 2 3\n2\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "1\n5\n5\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "5\n1 1 1 1 1\n1\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "4\n2 4 6 8\n5\n",
+    "expected": "-1",
+    "visible": false
+   },
+   {
+    "stdin": "7\n1 2 3 3 3 3 4\n3\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1002,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Dynamic Programming",
+  "title": "Maximum Subarray Sum",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Print the largest possible sum of a NON-EMPTY contiguous part of the list. Numbers can be negative.\n\nInput:\nLine 1: n\nLine 2: n integers\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "What should the answer be when every number is negative?",
+  "lines": [
+   "import sys",
+   "",
+   "def max_subarray(a):",
+   "    best = 0",
+   "    cur = 0",
+   "    for x in a:",
+   "        cur = max(0, cur + x)",
+   "        best = max(best, cur)",
+   "    return best",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "a = list(map(int, data[1:1 + n]))",
+   "print(max_subarray(a))"
+  ],
+  "reference": "import sys\n\ndef max_subarray(a):\n    best = cur = a[0]\n    for x in a[1:]:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best\n\ndata = sys.stdin.read().split()\nn = int(data[0])\na = list(map(int, data[1:1 + n]))\nprint(max_subarray(a))\n",
+  "tests": [
+   {
+    "stdin": "5\n1 -2 3 4 -1\n",
+    "expected": "7",
+    "visible": true
+   },
+   {
+    "stdin": "4\n-3 -1 -2 -5\n",
+    "expected": "-1",
+    "visible": true
+   },
+   {
+    "stdin": "1\n-7\n",
+    "expected": "-7",
+    "visible": false
+   },
+   {
+    "stdin": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "3\n-5 -4 -9\n",
+    "expected": "-4",
+    "visible": false
+   },
+   {
+    "stdin": "5\n2 -1 2 -1 2\n",
+    "expected": "4",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1003,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Stack",
+  "title": "Valid Brackets",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "A string made only of ( ) [ ] { } is VALID if every bracket is closed by the same type of bracket, in the correct order. Print YES if the string is valid, otherwise NO. An empty line is valid.\n\nInput:\nOne line with the string.\n\nOutput:\nYES or NO.\n\nThis solution has bugs. Fix it so it passes every test.",
+  "hint": "Two things can go wrong at the very start and at the very end of the string.",
+  "lines": [
+   "import sys",
+   "",
+   "s = sys.stdin.readline().strip()",
+   "pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}",
+   "stack = []",
+   "for ch in s:",
+   "    if ch in pairs:",
+   "        if stack[-1] != pairs[ch]:",
+   "            print(\"NO\")",
+   "            sys.exit()",
+   "        stack.pop()",
+   "    else:",
+   "        stack.append(ch)",
+   "print(\"YES\")"
+  ],
+  "reference": "import sys\n\ns = sys.stdin.readline().strip()\npairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nstack = []\nfor ch in s:\n    if ch in pairs:\n        if not stack or stack[-1] != pairs[ch]:\n            print(\"NO\")\n            sys.exit()\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"YES\" if not stack else \"NO\")\n",
+  "tests": [
+   {
+    "stdin": "()[]{}\n",
+    "expected": "YES",
+    "visible": true
+   },
+   {
+    "stdin": "(()\n",
+    "expected": "NO",
+    "visible": true
+   },
+   {
+    "stdin": ")(\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "([)]\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "{[]}\n",
+    "expected": "YES",
+    "visible": false
+   },
+   {
+    "stdin": "((((\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "\n",
+    "expected": "YES",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1004,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Sliding Window",
+  "title": "Longest Substring Without Repeats",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Print the length of the longest substring that contains no repeated character.\n\nInput:\nOne line with the string (letters only).\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "The left edge of the window should only ever move forward. Does it?",
+  "lines": [
+   "import sys",
+   "",
+   "s = sys.stdin.readline().strip()",
+   "last = {}",
+   "left = 0",
+   "best = 0",
+   "for right, ch in enumerate(s):",
+   "    if ch in last:",
+   "        left = last[ch] + 1",
+   "    last[ch] = right",
+   "    best = max(best, right - left + 1)",
+   "print(best)"
+  ],
+  "reference": "import sys\n\ns = sys.stdin.readline().strip()\nlast = {}\nleft = 0\nbest = 0\nfor right, ch in enumerate(s):\n    if ch in last:\n        left = max(left, last[ch] + 1)\n    last[ch] = right\n    best = max(best, right - left + 1)\nprint(best)\n",
+  "tests": [
+   {
+    "stdin": "abcabcbb\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "abba\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "tmmzuxt\n",
+    "expected": "5",
+    "visible": false
+   },
+   {
+    "stdin": "pwwkew\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "bbbbb\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "a\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "dvdf\n",
+    "expected": "3",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1005,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Graphs",
+  "title": "Shortest Path in a Graph",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "An undirected graph has n nodes (numbered 1..n) and m edges. Print the minimum number of edges on a path from node s to node t, or -1 if t cannot be reached.\n\nInput:\nLine 1: n m\nNext m lines: u v (an edge)\nLast line: s t\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A breadth-first search must take nodes out of the queue in the order they went in.",
+  "lines": [
+   "import sys",
+   "from collections import deque",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, m = int(data[0]), int(data[1])",
+   "adj = [[] for _ in range(n + 1)]",
+   "pos = 2",
+   "for _ in range(m):",
+   "    u, v = int(data[pos]), int(data[pos + 1])",
+   "    adj[u].append(v)",
+   "    adj[v].append(u)",
+   "    pos += 2",
+   "s, t = int(data[pos]), int(data[pos + 1])",
+   "",
+   "dist = [-1] * (n + 1)",
+   "dist[s] = 0",
+   "queue = deque([s])",
+   "while queue:",
+   "    u = queue.pop()",
+   "    for v in adj[u]:",
+   "        if dist[v] == -1:",
+   "            dist[v] = dist[u] + 1",
+   "            queue.append(v)",
+   "print(dist[t])"
+  ],
+  "reference": "import sys\nfrom collections import deque\n\ndata = sys.stdin.read().split()\nn, m = int(data[0]), int(data[1])\nadj = [[] for _ in range(n + 1)]\npos = 2\nfor _ in range(m):\n    u, v = int(data[pos]), int(data[pos + 1])\n    adj[u].append(v)\n    adj[v].append(u)\n    pos += 2\ns, t = int(data[pos]), int(data[pos + 1])\n\ndist = [-1] * (n + 1)\ndist[s] = 0\nqueue = deque([s])\nwhile queue:\n    u = queue.popleft()\n    for v in adj[u]:\n        if dist[v] == -1:\n            dist[v] = dist[u] + 1\n            queue.append(v)\nprint(dist[t])\n",
+  "tests": [
+   {
+    "stdin": "5 4\n1 2\n2 3\n3 4\n4 5\n1 5\n",
+    "expected": "4",
+    "visible": true
+   },
+   {
+    "stdin": "5 5\n2 4\n1 2\n4 5\n1 3\n3 5\n4 1\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "5 3\n1 2\n3 4\n4 5\n1 5\n",
+    "expected": "-1",
+    "visible": false
+   },
+   {
+    "stdin": "3 2\n1 2\n2 3\n2 2\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "7 8\n3 4\n2 7\n1 5\n3 7\n5 7\n3 6\n1 6\n2 5\n2 4\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "7 9\n2 4\n3 4\n1 5\n5 7\n2 3\n1 7\n2 6\n1 6\n3 5\n1 3\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1006,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Dynamic Programming",
+  "title": "Longest Increasing Subsequence",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Print the length of the longest STRICTLY increasing subsequence (elements need not be next to each other, but must keep their order).\n\nInput:\nLine 1: n\nLine 2: n integers\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Strictly increasing means equal values do not count as increasing.",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "a = list(map(int, data[1:1 + n]))",
+   "",
+   "dp = [1] * n",
+   "for i in range(n):",
+   "    for j in range(i):",
+   "        if a[j] <= a[i]:",
+   "            dp[i] = max(dp[i], dp[j] + 1)",
+   "print(max(dp))"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\na = list(map(int, data[1:1 + n]))\n\ndp = [1] * n\nfor i in range(n):\n    for j in range(i):\n        if a[j] < a[i]:\n            dp[i] = max(dp[i], dp[j] + 1)\nprint(max(dp))\n",
+  "tests": [
+   {
+    "stdin": "8\n10 9 2 5 3 7 101 18\n",
+    "expected": "4",
+    "visible": true
+   },
+   {
+    "stdin": "5\n2 2 2 2 2\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "1\n7\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "6\n1 3 3 5 5 7\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "5\n5 4 3 2 1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "7\n4 10 4 3 8 9 4\n",
+    "expected": "3",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1007,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Linked List",
+  "title": "Reverse a Linked List",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Build a singly linked list from the given values, reverse it, and print the values of the reversed list separated by spaces.\n\nInput:\nLine 1: n (at least 1)\nLine 2: n integers\n\nOutput:\nThe reversed values on one line.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "After you change cur.next, can you still reach the rest of the list?",
+  "lines": [
+   "import sys",
+   "",
+   "class Node:",
+   "    def __init__(self, val):",
+   "        self.val = val",
+   "        self.next = None",
+   "",
+   "def reverse(head):",
+   "    prev = None",
+   "    cur = head",
+   "    while cur:",
+   "        cur.next = prev",
+   "        prev = cur",
+   "        cur = cur.next",
+   "    return prev",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "head = None",
+   "tail = None",
+   "for x in data[1:1 + n]:",
+   "    node = Node(int(x))",
+   "    if head is None:",
+   "        head = tail = node",
+   "    else:",
+   "        tail.next = node",
+   "        tail = node",
+   "",
+   "head = reverse(head)",
+   "out = []",
+   "while head:",
+   "    out.append(head.val)",
+   "    head = head.next",
+   "print(*out)"
+  ],
+  "reference": "import sys\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\ndef reverse(head):\n    prev = None\n    cur = head\n    while cur:\n        nxt = cur.next\n        cur.next = prev\n        prev = cur\n        cur = nxt\n    return prev\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nhead = None\ntail = None\nfor x in data[1:1 + n]:\n    node = Node(int(x))\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\n\nhead = reverse(head)\nout = []\nwhile head:\n    out.append(head.val)\n    head = head.next\nprint(*out)\n",
+  "tests": [
+   {
+    "stdin": "1\n5\n",
+    "expected": "5",
+    "visible": true
+   },
+   {
+    "stdin": "4\n1 2 3 4\n",
+    "expected": "4 3 2 1",
+    "visible": true
+   },
+   {
+    "stdin": "4\n9 6 9 2\n",
+    "expected": "2 9 6 9",
+    "visible": false
+   },
+   {
+    "stdin": "6\n3 5 8 4 6 8\n",
+    "expected": "8 6 4 8 5 3",
+    "visible": false
+   },
+   {
+    "stdin": "8\n3 5 4 9 6 5 7 1\n",
+    "expected": "1 7 5 6 9 4 5 3",
+    "visible": false
+   },
+   {
+    "stdin": "1\n8\n",
+    "expected": "8",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1008,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Linked List",
+  "title": "Middle of a Linked List",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Build a singly linked list from the given values and print the value of its middle node. If the list has two middle nodes (even length), print the value of the SECOND one.\n\nInput:\nLine 1: n (at least 1)\nLine 2: n integers\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Try the list 1 2 3 4 by hand. Where do slow and fast end up?",
+  "lines": [
+   "import sys",
+   "",
+   "class Node:",
+   "    def __init__(self, val):",
+   "        self.val = val",
+   "        self.next = None",
+   "",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "head = None",
+   "tail = None",
+   "for x in data[1:1 + n]:",
+   "    node = Node(int(x))",
+   "    if head is None:",
+   "        head = tail = node",
+   "    else:",
+   "        tail.next = node",
+   "        tail = node",
+   "",
+   "slow = fast = head",
+   "while fast.next and fast.next.next:",
+   "    slow = slow.next",
+   "    fast = fast.next.next",
+   "print(slow.val)"
+  ],
+  "reference": "import sys\n\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nhead = None\ntail = None\nfor x in data[1:1 + n]:\n    node = Node(int(x))\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\n\nslow = fast = head\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\nprint(slow.val)\n",
+  "tests": [
+   {
+    "stdin": "5\n10 20 30 40 50\n",
+    "expected": "30",
+    "visible": true
+   },
+   {
+    "stdin": "4\n1 2 3 4\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "4\n17 63 38 51\n",
+    "expected": "38",
+    "visible": false
+   },
+   {
+    "stdin": "6\n20 79 24 8 63 38\n",
+    "expected": "8",
+    "visible": false
+   },
+   {
+    "stdin": "8\n56 35 10 82 91 21 79 81\n",
+    "expected": "91",
+    "visible": false
+   },
+   {
+    "stdin": "9\n57 53 74 43 32 93 92 79 64\n",
+    "expected": "32",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1009,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Trees",
+  "title": "Maximum Depth of a Binary Tree",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Print the number of nodes on the longest path from the root down to a leaf.\n\nInput:\nLine 1: n, the number of nodes\nNext n lines: value left right, for node 0, 1, ..., n-1. left and right are node numbers, or -1 for no child. Node 0 is the root.\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A node with only one child still has a deeper side. Which one should you follow?",
+  "lines": [
+   "import sys",
+   "sys.setrecursionlimit(10000)",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "val, left, right = [], [], []",
+   "for i in range(n):",
+   "    val.append(int(data[1 + 3 * i]))",
+   "    left.append(int(data[2 + 3 * i]))",
+   "    right.append(int(data[3 + 3 * i]))",
+   "",
+   "def depth(i):",
+   "    if i == -1:",
+   "        return 0",
+   "    return 1 + min(depth(left[i]), depth(right[i]))",
+   "",
+   "print(depth(0))"
+  ],
+  "reference": "import sys\nsys.setrecursionlimit(10000)\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nval, left, right = [], [], []\nfor i in range(n):\n    val.append(int(data[1 + 3 * i]))\n    left.append(int(data[2 + 3 * i]))\n    right.append(int(data[3 + 3 * i]))\n\ndef depth(i):\n    if i == -1:\n        return 0\n    return 1 + max(depth(left[i]), depth(right[i]))\n\nprint(depth(0))\n",
+  "tests": [
+   {
+    "stdin": "3\n1 1 2\n2 -1 -1\n3 -1 -1\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "4\n1 1 -1\n2 2 -1\n3 3 -1\n4 -1 -1\n",
+    "expected": "4",
+    "visible": true
+   },
+   {
+    "stdin": "4\n49 1 -1\n42 2 -1\n21 -1 3\n11 -1 -1\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "6\n27 4 1\n43 2 -1\n49 -1 3\n36 -1 -1\n13 5 -1\n8 -1 -1\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "9\n3 1 -1\n25 -1 2\n26 5 3\n8 -1 4\n14 7 -1\n12 6 -1\n18 -1 8\n39 -1 -1\n48 -1 -1\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "1\n7 -1 -1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "3\n45 1 2\n20 -1 -1\n42 -1 -1\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1010,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Trees",
+  "title": "Validate a Binary Search Tree",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "A binary tree is a valid BST if, for every node, ALL values in its left subtree are smaller and ALL values in its right subtree are larger. Print YES if the tree is a valid BST, otherwise NO. All values are distinct.\n\nInput:\nLine 1: n, the number of nodes\nNext n lines: value left right, for node 0, 1, ..., n-1. left and right are node numbers, or -1 for no child. Node 0 is the root.\n\nOutput:\nYES or NO.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Checking a node against its children is not enough. What limits apply to a node deep in the left subtree?",
+  "lines": [
+   "import sys",
+   "sys.setrecursionlimit(10000)",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "val, left, right = [], [], []",
+   "for i in range(n):",
+   "    val.append(int(data[1 + 3 * i]))",
+   "    left.append(int(data[2 + 3 * i]))",
+   "    right.append(int(data[3 + 3 * i]))",
+   "",
+   "def valid(i):",
+   "    if i == -1:",
+   "        return True",
+   "    if left[i] != -1 and val[left[i]] >= val[i]:",
+   "        return False",
+   "    if right[i] != -1 and val[right[i]] <= val[i]:",
+   "        return False",
+   "    return valid(left[i]) and valid(right[i])",
+   "",
+   "print(\"YES\" if valid(0) else \"NO\")"
+  ],
+  "reference": "import sys\nsys.setrecursionlimit(10000)\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nval, left, right = [], [], []\nfor i in range(n):\n    val.append(int(data[1 + 3 * i]))\n    left.append(int(data[2 + 3 * i]))\n    right.append(int(data[3 + 3 * i]))\n\ndef valid(i, low, high):\n    if i == -1:\n        return True\n    if not (low < val[i] < high):\n        return False\n    return valid(left[i], low, val[i]) and valid(right[i], val[i], high)\n\nprint(\"YES\" if valid(0, float(\"-inf\"), float(\"inf\")) else \"NO\")\n",
+  "tests": [
+   {
+    "stdin": "3\n2 1 2\n1 -1 -1\n3 -1 -1\n",
+    "expected": "YES",
+    "visible": true
+   },
+   {
+    "stdin": "4\n5 1 2\n3 -1 3\n8 -1 -1\n7 -1 -1\n",
+    "expected": "NO",
+    "visible": true
+   },
+   {
+    "stdin": "5\n11 1 4\n9 2 3\n4 -1 -1\n19 -1 -1\n21 -1 -1\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "7\n2 -1 1\n9 -1 2\n26 3 4\n11 5 6\n27 -1 -1\n6 -1 -1\n17 -1 -1\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "8\n14 2 1\n21 5 3\n2 6 -1\n25 4 -1\n23 -1 -1\n15 -1 -1\n1 -1 7\n4 -1 -1\n",
+    "expected": "NO",
+    "visible": false
+   },
+   {
+    "stdin": "1\n5 -1 -1\n",
+    "expected": "YES",
+    "visible": false
+   },
+   {
+    "stdin": "8\n24 1 -1\n12 3 2\n13 5 -1\n1 -1 4\n9 -1 7\n18 6 -1\n22 -1 -1\n11 -1 -1\n",
+    "expected": "NO",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1011,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Trees",
+  "title": "Diameter of a Binary Tree",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "The diameter is the number of EDGES on the longest path between any two nodes of the tree. The path does not have to pass through the root.\n\nInput:\nLine 1: n, the number of nodes\nNext n lines: value left right, for node 0, 1, ..., n-1. left and right are node numbers, or -1 for no child. Node 0 is the root.\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "The longest path may bend at a node that is not the root. Which nodes should you check?",
+  "lines": [
+   "import sys",
+   "sys.setrecursionlimit(10000)",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "val, left, right = [], [], []",
+   "for i in range(n):",
+   "    val.append(int(data[1 + 3 * i]))",
+   "    left.append(int(data[2 + 3 * i]))",
+   "    right.append(int(data[3 + 3 * i]))",
+   "",
+   "def height(i):",
+   "    if i == -1:",
+   "        return 0",
+   "    return 1 + max(height(left[i]), height(right[i]))",
+   "",
+   "print(height(left[0]) + height(right[0]))"
+  ],
+  "reference": "import sys\nsys.setrecursionlimit(10000)\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nval, left, right = [], [], []\nfor i in range(n):\n    val.append(int(data[1 + 3 * i]))\n    left.append(int(data[2 + 3 * i]))\n    right.append(int(data[3 + 3 * i]))\n\ndef height(i):\n    if i == -1:\n        return 0\n    return 1 + max(height(left[i]), height(right[i]))\n\nbest = 0\nfor i in range(n):\n    best = max(best, height(left[i]) + height(right[i]))\nprint(best)\n",
+  "tests": [
+   {
+    "stdin": "3\n1 1 2\n2 -1 -1\n3 -1 -1\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "6\n1 1 -1\n2 2 3\n3 4 -1\n4 -1 5\n5 -1 -1\n6 -1 -1\n",
+    "expected": "4",
+    "visible": true
+   },
+   {
+    "stdin": "6\n17 1 -1\n1 4 2\n12 3 -1\n19 -1 -1\n39 5 -1\n48 -1 -1\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "8\n14 1 -1\n39 2 4\n1 -1 3\n23 5 -1\n45 6 -1\n31 -1 -1\n33 7 -1\n35 -1 -1\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "9\n27 -1 1\n31 6 2\n21 5 3\n43 -1 4\n44 -1 8\n13 -1 -1\n28 7 -1\n29 -1 -1\n6 -1 -1\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "1\n9 -1 -1\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "9\n31 1 2\n12 4 3\n2 7 5\n23 -1 8\n25 -1 6\n32 -1 -1\n33 -1 -1\n15 -1 -1\n11 -1 -1\n",
+    "expected": "5",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1012,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Heap",
+  "title": "Top K Frequent Elements",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Print the k values that appear most often, most frequent first. If two values appear the same number of times, the SMALLER value comes first.\n\nInput:\nLine 1: n k\nLine 2: n integers\n\nOutput:\nk integers separated by spaces.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "What decides the order when two values have the same count?",
+  "lines": [
+   "import heapq",
+   "import sys",
+   "from collections import Counter",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, k = int(data[0]), int(data[1])",
+   "a = list(map(int, data[2:2 + n]))",
+   "",
+   "cnt = Counter(a)",
+   "top = heapq.nlargest(k, cnt.items(), key=lambda p: p[1])",
+   "print(*[v for v, c in top])"
+  ],
+  "reference": "import heapq\nimport sys\nfrom collections import Counter\n\ndata = sys.stdin.read().split()\nn, k = int(data[0]), int(data[1])\na = list(map(int, data[2:2 + n]))\n\ncnt = Counter(a)\ntop = heapq.nsmallest(k, cnt.items(), key=lambda p: (-p[1], p[0]))\nprint(*[v for v, c in top])\n",
+  "tests": [
+   {
+    "stdin": "6 2\n1 1 1 2 2 3\n",
+    "expected": "1 2",
+    "visible": true
+   },
+   {
+    "stdin": "6 2\n3 3 1 1 2 2\n",
+    "expected": "1 2",
+    "visible": true
+   },
+   {
+    "stdin": "3 1\n2 5 1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "6 1\n4 1 4 5 3 3\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "9 3\n5 5 1 1 1 3 3 3 5\n",
+    "expected": "1 3 5",
+    "visible": false
+   },
+   {
+    "stdin": "10 1\n2 4 4 3 3 2 5 5 2 3\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1013,
+  "lang": "Python",
+  "difficulty": "hard",
+  "topic": "Graphs",
+  "title": "Cheapest Route (Dijkstra)",
+  "xp": 150,
+  "time_limit": 2.0,
+  "description": "A network has n cities (numbered 1..n) and m two-way roads, each with a positive length. Print the length of the shortest route from city s to city t, or -1 if t cannot be reached.\n\nInput:\nLine 1: n m\nNext m lines: u v w (a road of length w)\nLast line: s t\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Is the first distance you find to a city always the shortest one?",
+  "lines": [
+   "import heapq",
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, m = int(data[0]), int(data[1])",
+   "adj = [[] for _ in range(n + 1)]",
+   "pos = 2",
+   "for _ in range(m):",
+   "    u, v, w = int(data[pos]), int(data[pos + 1]), int(data[pos + 2])",
+   "    adj[u].append((v, w))",
+   "    adj[v].append((u, w))",
+   "    pos += 3",
+   "s, t = int(data[pos]), int(data[pos + 1])",
+   "INF = float(\"inf\")",
+   "",
+   "dist = [INF] * (n + 1)",
+   "dist[s] = 0",
+   "seen = [False] * (n + 1)",
+   "seen[s] = True",
+   "heap = [(0, s)]",
+   "while heap:",
+   "    d, u = heapq.heappop(heap)",
+   "    for v, w in adj[u]:",
+   "        if not seen[v]:",
+   "            seen[v] = True",
+   "            dist[v] = d + w",
+   "            heapq.heappush(heap, (dist[v], v))",
+   "print(dist[t] if dist[t] != INF else -1)"
+  ],
+  "reference": "import heapq\nimport sys\n\ndata = sys.stdin.read().split()\nn, m = int(data[0]), int(data[1])\nadj = [[] for _ in range(n + 1)]\npos = 2\nfor _ in range(m):\n    u, v, w = int(data[pos]), int(data[pos + 1]), int(data[pos + 2])\n    adj[u].append((v, w))\n    adj[v].append((u, w))\n    pos += 3\ns, t = int(data[pos]), int(data[pos + 1])\nINF = float(\"inf\")\n\ndist = [INF] * (n + 1)\ndist[s] = 0\nheap = [(0, s)]\nwhile heap:\n    d, u = heapq.heappop(heap)\n    if d > dist[u]:\n        continue\n    for v, w in adj[u]:\n        if d + w < dist[v]:\n            dist[v] = d + w\n            heapq.heappush(heap, (dist[v], v))\nprint(dist[t] if dist[t] != INF else -1)\n",
+  "tests": [
+   {
+    "stdin": "3 2\n1 2 4\n2 3 5\n1 3\n",
+    "expected": "9",
+    "visible": true
+   },
+   {
+    "stdin": "3 3\n1 2 1\n2 3 1\n1 3 5\n1 3\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "4 5\n2 4 4\n3 4 1\n1 4 8\n1 2 2\n2 3 9\n3 1\n",
+    "expected": "7",
+    "visible": false
+   },
+   {
+    "stdin": "4 6\n2 3 9\n3 4 1\n2 4 4\n1 4 4\n1 2 9\n1 3 6\n2 3\n",
+    "expected": "5",
+    "visible": false
+   },
+   {
+    "stdin": "6 10\n3 5 3\n1 4 5\n1 2 7\n2 3 5\n1 3 8\n5 6 6\n1 5 1\n2 4 1\n1 6 2\n3 4 5\n1 2\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "4 2\n1 2 3\n3 4 1\n1 4\n",
+    "expected": "-1",
+    "visible": false
+   },
+   {
+    "stdin": "7 11\n2 4 7\n1 4 1\n6 7 8\n3 6 4\n4 6 2\n3 4 5\n2 7 8\n2 5 9\n4 5 5\n1 7 2\n1 3 1\n1 7\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1014,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Union-Find",
+  "title": "Connected Components",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "There are n nodes numbered 1..n and m undirected edges. Print how many connected components the graph has.\n\nInput:\nLine 1: n m\nNext m lines: u v\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "When you join two groups, which nodes should be linked: u and v themselves, or something else?",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, m = int(data[0]), int(data[1])",
+   "edges = [(int(data[2 + 2 * i]), int(data[3 + 2 * i])) for i in range(m)]",
+   "",
+   "parent = list(range(n + 1))",
+   "",
+   "def find(x):",
+   "    while parent[x] != x:",
+   "        x = parent[x]",
+   "    return x",
+   "",
+   "components = n",
+   "for u, v in edges:",
+   "    if find(u) != find(v):",
+   "        parent[u] = v",
+   "        components -= 1",
+   "print(components)"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nn, m = int(data[0]), int(data[1])\nedges = [(int(data[2 + 2 * i]), int(data[3 + 2 * i])) for i in range(m)]\n\nparent = list(range(n + 1))\n\ndef find(x):\n    while parent[x] != x:\n        x = parent[x]\n    return x\n\ncomponents = n\nfor u, v in edges:\n    if find(u) != find(v):\n        parent[find(u)] = find(v)\n        components -= 1\nprint(components)\n",
+  "tests": [
+   {
+    "stdin": "4 2\n1 2\n3 4\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "3 3\n1 2\n1 3\n2 3\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "5 6\n3 2\n3 2\n3 5\n3 1\n3 4\n1 4\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "4 7\n2 4\n2 3\n3 1\n4 2\n2 1\n4 1\n3 4\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "6 9\n2 1\n5 3\n2 3\n6 1\n1 3\n6 5\n4 1\n1 4\n3 1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "5 0\n",
+    "expected": "5",
+    "visible": false
+   },
+   {
+    "stdin": "2 9\n2 1\n2 1\n2 1\n1 2\n2 1\n2 1\n2 1\n1 2\n1 2\n",
+    "expected": "1",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1015,
+  "lang": "Python",
+  "difficulty": "hard",
+  "topic": "Backtracking",
+  "title": "N-Queens: Count the Ways",
+  "xp": 150,
+  "time_limit": 2.0,
+  "description": "Count the ways to place n queens on an n x n chessboard so that no two queens attack each other (no shared row, column or diagonal).\n\nInput:\nOne integer n (1 to 8).\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A queen attacks along two diagonals. How many are checked here?",
+  "lines": [
+   "import sys",
+   "",
+   "n = int(sys.stdin.readline())",
+   "cols = set()",
+   "diag = set()",
+   "",
+   "def place(r):",
+   "    if r == n:",
+   "        return 1",
+   "    total = 0",
+   "    for c in range(n):",
+   "        if c in cols or (r - c) in diag:",
+   "            continue",
+   "        cols.add(c)",
+   "        diag.add(r - c)",
+   "        total += place(r + 1)",
+   "        cols.remove(c)",
+   "        diag.remove(r - c)",
+   "    return total",
+   "",
+   "print(place(0))"
+  ],
+  "reference": "import sys\n\nn = int(sys.stdin.readline())\ncols = set()\ndiag = set()\nanti = set()\n\ndef place(r):\n    if r == n:\n        return 1\n    total = 0\n    for c in range(n):\n        if c in cols or (r - c) in diag or (r + c) in anti:\n            continue\n        cols.add(c)\n        diag.add(r - c)\n        anti.add(r + c)\n        total += place(r + 1)\n        cols.remove(c)\n        diag.remove(r - c)\n        anti.remove(r + c)\n    return total\n\nprint(place(0))\n",
+  "tests": [
+   {
+    "stdin": "1\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "4\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "2\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "3\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "5\n",
+    "expected": "10",
+    "visible": false
+   },
+   {
+    "stdin": "6\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "8\n",
+    "expected": "92",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1016,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Greedy",
+  "title": "Most Meetings in One Room",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Each meeting runs from start to end (the end time is not included, so a meeting may begin exactly when another ends). Choose as many meetings as possible so that no two overlap, and print how many you can hold.\n\nInput:\nLine 1: n\nNext n lines: start end\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Which meeting should you pick first so that you leave the most room for the others?",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "intervals = [(int(data[1 + 2 * i]), int(data[2 + 2 * i])) for i in range(n)]",
+   "",
+   "intervals.sort()",
+   "count = 0",
+   "last_end = -10**9",
+   "for s, e in intervals:",
+   "    if s >= last_end:",
+   "        count += 1",
+   "        last_end = e",
+   "print(count)"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\nintervals = [(int(data[1 + 2 * i]), int(data[2 + 2 * i])) for i in range(n)]\n\nintervals.sort(key=lambda p: p[1])\ncount = 0\nlast_end = -10**9\nfor s, e in intervals:\n    if s >= last_end:\n        count += 1\n        last_end = e\nprint(count)\n",
+  "tests": [
+   {
+    "stdin": "3\n1 2\n2 3\n3 4\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "3\n1 10\n2 3\n4 5\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "6\n6 11\n0 2\n5 6\n8 9\n9 11\n4 6\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "7\n9 12\n2 6\n3 4\n4 7\n3 4\n4 5\n0 1\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "7\n1 3\n2 4\n5 6\n5 7\n4 8\n7 11\n5 8\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "7\n3 6\n7 12\n9 13\n7 10\n9 12\n5 8\n8 10\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1017,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Hashing",
+  "title": "Subarrays With Sum K",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Count the contiguous subarrays whose elements add up to exactly k. Values may be negative.\n\nInput:\nLine 1: n k\nLine 2: n integers\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A subarray that starts at the very first element has a prefix sum of 0 to its left. Is that counted?",
+  "lines": [
+   "import sys",
+   "from collections import defaultdict",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, k = int(data[0]), int(data[1])",
+   "a = list(map(int, data[2:2 + n]))",
+   "",
+   "seen = defaultdict(int)",
+   "prefix = 0",
+   "count = 0",
+   "for x in a:",
+   "    prefix += x",
+   "    count += seen[prefix - k]",
+   "    seen[prefix] += 1",
+   "print(count)"
+  ],
+  "reference": "import sys\nfrom collections import defaultdict\n\ndata = sys.stdin.read().split()\nn, k = int(data[0]), int(data[1])\na = list(map(int, data[2:2 + n]))\n\nseen = defaultdict(int)\nseen[0] = 1\nprefix = 0\ncount = 0\nfor x in a:\n    prefix += x\n    count += seen[prefix - k]\n    seen[prefix] += 1\nprint(count)\n",
+  "tests": [
+   {
+    "stdin": "3 3\n1 3 4\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "3 3\n1 2 4\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "4 3\n2 -2 0 3\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "5 -1\n-3 2 0 -2 -3\n",
+    "expected": "2",
+    "visible": false
+   },
+   {
+    "stdin": "7 -3\n-3 4 -1 1 -1 3 1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "8 -3\n2 -2 -1 5 -2 1 -2 -3\n",
+    "expected": "3",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1018,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Strings",
+  "title": "Longest Palindromic Substring",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "Print the length of the longest substring that reads the same forwards and backwards.\n\nInput:\nOne line with a non-empty string of lowercase letters.\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A palindrome can be centred on a letter (aba) or between two letters (abba).",
+  "lines": [
+   "import sys",
+   "",
+   "s = sys.stdin.readline().strip()",
+   "best = 0",
+   "for center in range(len(s)):",
+   "    l = r = center",
+   "    while l >= 0 and r < len(s) and s[l] == s[r]:",
+   "        l -= 1",
+   "        r += 1",
+   "    best = max(best, r - l - 1)",
+   "print(best)"
+  ],
+  "reference": "import sys\n\ns = sys.stdin.readline().strip()\nbest = 0\nfor center in range(len(s)):\n    for l, r in ((center, center), (center, center + 1)):\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        best = max(best, r - l - 1)\nprint(best)\n",
+  "tests": [
+   {
+    "stdin": "babad\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "cbbd\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "caac\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "caabbac\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "aacabccbb\n",
+    "expected": "4",
+    "visible": false
+   },
+   {
+    "stdin": "babacacba\n",
+    "expected": "3",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1019,
+  "lang": "Python",
+  "difficulty": "hard",
+  "topic": "Divide and Conquer",
+  "title": "Count Inversions",
+  "xp": 150,
+  "time_limit": 2.0,
+  "description": "An inversion is a pair of positions i < j with a[i] > a[j]. Count the inversions in the list.\n\nInput:\nLine 1: n\nLine 2: n integers\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "When a right-hand element is smaller, how many left-hand elements are still waiting and bigger than it?",
+  "lines": [
+   "import sys",
+   "",
+   "def sort_count(a):",
+   "    if len(a) <= 1:",
+   "        return a, 0",
+   "    mid = len(a) // 2",
+   "    left, x = sort_count(a[:mid])",
+   "    right, y = sort_count(a[mid:])",
+   "    merged = []",
+   "    inv = x + y",
+   "    i = j = 0",
+   "    while i < len(left) and j < len(right):",
+   "        if left[i] <= right[j]:",
+   "            merged.append(left[i])",
+   "            i += 1",
+   "        else:",
+   "            merged.append(right[j])",
+   "            j += 1",
+   "            inv += 1",
+   "    merged += left[i:]",
+   "    merged += right[j:]",
+   "    return merged, inv",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "a = list(map(int, data[1:1 + n]))",
+   "print(sort_count(a)[1])"
+  ],
+  "reference": "import sys\n\ndef sort_count(a):\n    if len(a) <= 1:\n        return a, 0\n    mid = len(a) // 2\n    left, x = sort_count(a[:mid])\n    right, y = sort_count(a[mid:])\n    merged = []\n    inv = x + y\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n            inv += len(left) - i\n    merged += left[i:]\n    merged += right[j:]\n    return merged, inv\n\ndata = sys.stdin.read().split()\nn = int(data[0])\na = list(map(int, data[1:1 + n]))\nprint(sort_count(a)[1])\n",
+  "tests": [
+   {
+    "stdin": "2\n2 1\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "6\n4 5 6 1 2 3\n",
+    "expected": "9",
+    "visible": true
+   },
+   {
+    "stdin": "6\n3 1 3 6 2 4\n",
+    "expected": "5",
+    "visible": false
+   },
+   {
+    "stdin": "7\n3 3 3 1 3 4 4\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "8\n6 4 2 4 2 4 4 6\n",
+    "expected": "9",
+    "visible": false
+   },
+   {
+    "stdin": "8\n2 2 6 2 2 5 4 6\n",
+    "expected": "5",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1020,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Dynamic Programming",
+  "title": "0/1 Knapsack",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "You have n items, each with a weight and a value, and a bag that holds total weight W. Each item can be taken AT MOST ONCE. Print the largest total value that fits.\n\nInput:\nLine 1: n W\nNext n lines: weight value\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "In which direction should the capacity loop run so that an item is not used twice?",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, W = int(data[0]), int(data[1])",
+   "items = [(int(data[2 + 2 * i]), int(data[3 + 2 * i])) for i in range(n)]",
+   "",
+   "dp = [0] * (W + 1)",
+   "for w, v in items:",
+   "    for cap in range(w, W + 1):",
+   "        dp[cap] = max(dp[cap], dp[cap - w] + v)",
+   "print(dp[W])"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nn, W = int(data[0]), int(data[1])\nitems = [(int(data[2 + 2 * i]), int(data[3 + 2 * i])) for i in range(n)]\n\ndp = [0] * (W + 1)\nfor w, v in items:\n    for cap in range(W, w - 1, -1):\n        dp[cap] = max(dp[cap], dp[cap - w] + v)\nprint(dp[W])\n",
+  "tests": [
+   {
+    "stdin": "1 5\n3 10\n",
+    "expected": "10",
+    "visible": true
+   },
+   {
+    "stdin": "1 6\n3 10\n",
+    "expected": "10",
+    "visible": true
+   },
+   {
+    "stdin": "2 7\n3 1\n2 6\n",
+    "expected": "7",
+    "visible": false
+   },
+   {
+    "stdin": "4 6\n5 7\n4 2\n2 5\n5 4\n",
+    "expected": "7",
+    "visible": false
+   },
+   {
+    "stdin": "5 3\n1 1\n1 2\n2 1\n5 5\n5 7\n",
+    "expected": "3",
+    "visible": false
+   },
+   {
+    "stdin": "5 9\n5 5\n5 8\n3 2\n3 4\n4 3\n",
+    "expected": "12",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1021,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Binary Search",
+  "title": "Integer Square Root",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Print the square root of x rounded DOWN to a whole number, using binary search (no sqrt function).\n\nInput:\nOne integer x (0 to 10^12).\n\nOutput:\nOne integer.\n\nThis solution has a bug (it never finishes for some inputs). Fix it so it passes every test.",
+  "hint": "If mid is a valid answer and you set lo = mid, can lo and hi get stuck next to each other?",
+  "lines": [
+   "import sys",
+   "",
+   "x = int(sys.stdin.readline())",
+   "lo, hi = 0, x",
+   "while lo < hi:",
+   "    mid = (lo + hi) // 2",
+   "    if mid * mid <= x:",
+   "        lo = mid",
+   "    else:",
+   "        hi = mid - 1",
+   "print(lo)"
+  ],
+  "reference": "import sys\n\nx = int(sys.stdin.readline())\nlo, hi = 0, x\nwhile lo < hi:\n    mid = (lo + hi + 1) // 2\n    if mid * mid <= x:\n        lo = mid\n    else:\n        hi = mid - 1\nprint(lo)\n",
+  "tests": [
+   {
+    "stdin": "4\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "10\n",
+    "expected": "3",
+    "visible": true
+   },
+   {
+    "stdin": "0\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "1\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "26\n",
+    "expected": "5",
+    "visible": false
+   },
+   {
+    "stdin": "1000000000000\n",
+    "expected": "1000000",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1022,
+  "lang": "Python",
+  "difficulty": "hard",
+  "topic": "Graphs",
+  "title": "Course Order (Smallest First)",
+  "xp": 150,
+  "time_limit": 2.0,
+  "description": "There are n courses numbered 1..n. A rule \"u v\" means course u must be taken before course v. Print an order that takes every course and respects all rules. If several orders work, print the one that is smallest when compared number by number (for example 1 3 2 beats 2 1 3). If the rules contradict each other, print IMPOSSIBLE.\n\nInput:\nLine 1: n m\nNext m lines: u v\n\nOutput:\nThe order separated by spaces, or IMPOSSIBLE.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A queue takes courses in the order they became available. Is that the same as always taking the smallest available one?",
+  "lines": [
+   "import sys",
+   "from collections import deque",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, m = int(data[0]), int(data[1])",
+   "adj = [[] for _ in range(n + 1)]",
+   "indeg = [0] * (n + 1)",
+   "for i in range(m):",
+   "    u, v = int(data[2 + 2 * i]), int(data[3 + 2 * i])",
+   "    adj[u].append(v)",
+   "    indeg[v] += 1",
+   "",
+   "queue = deque(i for i in range(1, n + 1) if indeg[i] == 0)",
+   "order = []",
+   "while queue:",
+   "    u = queue.popleft()",
+   "    order.append(u)",
+   "    for v in adj[u]:",
+   "        indeg[v] -= 1",
+   "        if indeg[v] == 0:",
+   "            queue.append(v)",
+   "if len(order) == n:",
+   "    print(*order)",
+   "else:",
+   "    print(\"IMPOSSIBLE\")"
+  ],
+  "reference": "import sys\nimport heapq\n\ndata = sys.stdin.read().split()\nn, m = int(data[0]), int(data[1])\nadj = [[] for _ in range(n + 1)]\nindeg = [0] * (n + 1)\nfor i in range(m):\n    u, v = int(data[2 + 2 * i]), int(data[3 + 2 * i])\n    adj[u].append(v)\n    indeg[v] += 1\n\nheap = [i for i in range(1, n + 1) if indeg[i] == 0]\nheapq.heapify(heap)\norder = []\nwhile heap:\n    u = heapq.heappop(heap)\n    order.append(u)\n    for v in adj[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0:\n            heapq.heappush(heap, v)\nif len(order) == n:\n    print(*order)\nelse:\n    print(\"IMPOSSIBLE\")\n",
+  "tests": [
+   {
+    "stdin": "3 2\n1 2\n2 3\n",
+    "expected": "1 2 3",
+    "visible": true
+   },
+   {
+    "stdin": "4 1\n3 1\n",
+    "expected": "2 3 1 4",
+    "visible": true
+   },
+   {
+    "stdin": "6 2\n5 1\n5 2\n",
+    "expected": "3 4 5 1 2 6",
+    "visible": false
+   },
+   {
+    "stdin": "6 3\n6 1\n1 5\n2 3\n",
+    "expected": "2 3 4 6 1 5",
+    "visible": false
+   },
+   {
+    "stdin": "6 5\n1 4\n5 1\n1 6\n5 6\n1 4\n",
+    "expected": "2 3 5 1 4 6",
+    "visible": false
+   },
+   {
+    "stdin": "2 2\n1 2\n2 1\n",
+    "expected": "IMPOSSIBLE",
+    "visible": false
+   },
+   {
+    "stdin": "6 6\n6 3\n2 6\n1 3\n3 2\n5 1\n4 3\n",
+    "expected": "IMPOSSIBLE",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1023,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Stack",
+  "title": "Next Greater Element",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "For each number, print the first number to its right that is STRICTLY greater, or -1 if there is none.\n\nInput:\nLine 1: n\nLine 2: n integers\n\nOutput:\nn integers separated by spaces.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Look at what happens when two equal numbers are next to each other.",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "n = int(data[0])",
+   "a = list(map(int, data[1:1 + n]))",
+   "",
+   "result = [-1] * n",
+   "stack = []",
+   "for i in range(n):",
+   "    while stack and a[stack[-1]] <= a[i]:",
+   "        result[stack.pop()] = a[i]",
+   "    stack.append(i)",
+   "print(*result)"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nn = int(data[0])\na = list(map(int, data[1:1 + n]))\n\nresult = [-1] * n\nstack = []\nfor i in range(n):\n    while stack and a[stack[-1]] < a[i]:\n        result[stack.pop()] = a[i]\n    stack.append(i)\nprint(*result)\n",
+  "tests": [
+   {
+    "stdin": "4\n2 1 3 4\n",
+    "expected": "3 3 4 -1",
+    "visible": true
+   },
+   {
+    "stdin": "3\n2 2 3\n",
+    "expected": "3 3 -1",
+    "visible": true
+   },
+   {
+    "stdin": "4\n1 1 3 4\n",
+    "expected": "3 3 4 -1",
+    "visible": false
+   },
+   {
+    "stdin": "6\n3 2 4 2 1 4\n",
+    "expected": "4 4 -1 4 4 -1",
+    "visible": false
+   },
+   {
+    "stdin": "8\n3 2 1 1 1 4 4 3\n",
+    "expected": "4 4 4 4 4 -1 -1 -1",
+    "visible": false
+   },
+   {
+    "stdin": "4\n3 4 2 3\n",
+    "expected": "4 -1 3 -1",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1024,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Trie",
+  "title": "Words With a Prefix",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "You are given n words and q prefixes. For each prefix, print how many of the words start with it (a word counts for a prefix it is equal to).\n\nInput:\nLine 1: n q\nNext n lines: one word each\nNext q lines: one prefix each\n\nOutput:\nq lines, one count per prefix.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "A word passes through many nodes on its way down. Which nodes should remember it?",
+  "lines": [
+   "import sys",
+   "",
+   "class Node:",
+   "    def __init__(self):",
+   "        self.children = {}",
+   "        self.count = 0",
+   "",
+   "data = sys.stdin.read().split()",
+   "n, q = int(data[0]), int(data[1])",
+   "words = data[2:2 + n]",
+   "prefixes = data[2 + n:2 + n + q]",
+   "",
+   "root = Node()",
+   "for w in words:",
+   "    cur = root",
+   "    for ch in w:",
+   "        if ch not in cur.children:",
+   "            cur.children[ch] = Node()",
+   "        cur = cur.children[ch]",
+   "    cur.count += 1",
+   "",
+   "for p in prefixes:",
+   "    cur = root",
+   "    for ch in p:",
+   "        if ch not in cur.children:",
+   "            cur = None",
+   "            break",
+   "        cur = cur.children[ch]",
+   "    print(cur.count if cur else 0)"
+  ],
+  "reference": "import sys\n\nclass Node:\n    def __init__(self):\n        self.children = {}\n        self.count = 0\n\ndata = sys.stdin.read().split()\nn, q = int(data[0]), int(data[1])\nwords = data[2:2 + n]\nprefixes = data[2 + n:2 + n + q]\n\nroot = Node()\nfor w in words:\n    cur = root\n    for ch in w:\n        if ch not in cur.children:\n            cur.children[ch] = Node()\n        cur = cur.children[ch]\n        cur.count += 1\n\nfor p in prefixes:\n    cur = root\n    for ch in p:\n        if ch not in cur.children:\n            cur = None\n            break\n        cur = cur.children[ch]\n    print(cur.count if cur else 0)\n",
+  "tests": [
+   {
+    "stdin": "2 2\nab\nab\nab\nabc\n",
+    "expected": "2\n0",
+    "visible": true
+   },
+   {
+    "stdin": "2 1\napple\napply\nappl\n",
+    "expected": "2",
+    "visible": true
+   },
+   {
+    "stdin": "5 1\na\nab\nbb\nbaaa\nbaab\na\n",
+    "expected": "2",
+    "visible": false
+   },
+   {
+    "stdin": "5 2\nbbbb\naa\nbb\nabab\nab\na\nbb\n",
+    "expected": "3\n2",
+    "visible": false
+   },
+   {
+    "stdin": "6 3\naab\nbbbb\na\nbaab\nb\nbab\nabb\nba\nba\n",
+    "expected": "0\n2\n2",
+    "visible": false
+   },
+   {
+    "stdin": "6 1\nbb\nbabb\nbab\nbaa\na\nbaaa\nabb\n",
+    "expected": "0",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1025,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Math",
+  "title": "Count the Primes",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "Print how many prime numbers are less than or equal to n.\n\nInput:\nOne integer n (0 to 100000).\n\nOutput:\nOne integer.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Does the inner loop ever reach n itself?",
+  "lines": [
+   "import sys",
+   "",
+   "n = int(sys.stdin.readline())",
+   "is_prime = [True] * (n + 1)",
+   "for i in range(min(2, n + 1)):",
+   "    is_prime[i] = False",
+   "for p in range(2, int(n ** 0.5) + 1):",
+   "    if is_prime[p]:",
+   "        for multiple in range(p * p, n, p):",
+   "            is_prime[multiple] = False",
+   "print(sum(is_prime))"
+  ],
+  "reference": "import sys\n\nn = int(sys.stdin.readline())\nis_prime = [True] * (n + 1)\nfor i in range(min(2, n + 1)):\n    is_prime[i] = False\nfor p in range(2, int(n ** 0.5) + 1):\n    if is_prime[p]:\n        for multiple in range(p * p, n + 1, p):\n            is_prime[multiple] = False\nprint(sum(is_prime))\n",
+  "tests": [
+   {
+    "stdin": "11\n",
+    "expected": "5",
+    "visible": true
+   },
+   {
+    "stdin": "25\n",
+    "expected": "9",
+    "visible": true
+   },
+   {
+    "stdin": "28\n",
+    "expected": "9",
+    "visible": false
+   },
+   {
+    "stdin": "20\n",
+    "expected": "8",
+    "visible": false
+   },
+   {
+    "stdin": "16\n",
+    "expected": "6",
+    "visible": false
+   },
+   {
+    "stdin": "0\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "1\n",
+    "expected": "0",
+    "visible": false
+   },
+   {
+    "stdin": "2\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "100\n",
+    "expected": "25",
+    "visible": false
+   },
+   {
+    "stdin": "29\n",
+    "expected": "10",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1026,
+  "lang": "Python",
+  "difficulty": "easy",
+  "topic": "Bit Manipulation",
+  "title": "Is It a Power of Two?",
+  "xp": 60,
+  "time_limit": 2.0,
+  "description": "For each number, print YES if it is a power of two (1, 2, 4, 8, ...), otherwise NO.\n\nInput:\nLine 1: q\nNext q lines: one integer x (0 or more)\n\nOutput:\nq lines, YES or NO.\n\nThis solution has a bug. Fix it so it passes every test.",
+  "hint": "Which small number gives a wrong answer with the bit trick?",
+  "lines": [
+   "import sys",
+   "",
+   "data = sys.stdin.read().split()",
+   "q = int(data[0])",
+   "for x in map(int, data[1:1 + q]):",
+   "    print(\"YES\" if (x & (x - 1)) == 0 else \"NO\")"
+  ],
+  "reference": "import sys\n\ndata = sys.stdin.read().split()\nq = int(data[0])\nfor x in map(int, data[1:1 + q]):\n    print(\"YES\" if x > 0 and (x & (x - 1)) == 0 else \"NO\")\n",
+  "tests": [
+   {
+    "stdin": "3\n8\n6\n1\n",
+    "expected": "YES\nNO\nYES",
+    "visible": true
+   },
+   {
+    "stdin": "2\n0\n16\n",
+    "expected": "NO\nYES",
+    "visible": true
+   },
+   {
+    "stdin": "3\n39\n22\n0\n",
+    "expected": "NO\nNO\nNO",
+    "visible": false
+   },
+   {
+    "stdin": "5\n37\n3\n40\n0\n0\n",
+    "expected": "NO\nNO\nNO\nNO\nNO",
+    "visible": false
+   },
+   {
+    "stdin": "5\n11\n22\n10\n0\n14\n",
+    "expected": "NO\nNO\nNO\nNO\nNO",
+    "visible": false
+   },
+   {
+    "stdin": "4\n1024\n1023\n2\n3\n",
+    "expected": "YES\nNO\nYES\nNO",
+    "visible": false
+   },
+   {
+    "stdin": "5\n23\n26\n32\n35\n33\n",
+    "expected": "NO\nNO\nYES\nNO\nNO",
+    "visible": false
+   }
+  ]
+ },
+ {
+  "id": 1027,
+  "lang": "Python",
+  "difficulty": "medium",
+  "topic": "Graphs",
+  "title": "Number of Islands",
+  "xp": 100,
+  "time_limit": 2.0,
+  "description": "A map is a grid of 0 (water) and 1 (land). An island is a group of land cells joined up, down, left or right (not diagonally). Print the number of islands.\n\nInput:\nLine 1: R C\nNext R lines: C characters, each 0 or 1 (no spaces)\n\nOutput:\nOne integer.\n\nThis solution has a bug (it crashes on some maps). Fix it so it passes every test.",
+  "hint": "Read the error message. Which row or column number is too large to be a valid index?",
+  "lines": [
+   "import sys",
+   "sys.setrecursionlimit(10000)",
+   "",
+   "data = sys.stdin.read().split()",
+   "R, C = int(data[0]), int(data[1])",
+   "grid = [list(row) for row in data[2:2 + R]]",
+   "",
+   "def sink(r, c):",
+   "    if r < 0 or c < 0 or r > R or c > C or grid[r][c] != \"1\":",
+   "        return",
+   "    grid[r][c] = \"0\"",
+   "    sink(r + 1, c)",
+   "    sink(r - 1, c)",
+   "    sink(r, c + 1)",
+   "    sink(r, c - 1)",
+   "",
+   "islands = 0",
+   "for r in range(R):",
+   "    for c in range(C):",
+   "        if grid[r][c] == \"1\":",
+   "            islands += 1",
+   "            sink(r, c)",
+   "print(islands)"
+  ],
+  "reference": "import sys\nsys.setrecursionlimit(10000)\n\ndata = sys.stdin.read().split()\nR, C = int(data[0]), int(data[1])\ngrid = [list(row) for row in data[2:2 + R]]\n\ndef sink(r, c):\n    if r < 0 or c < 0 or r >= R or c >= C or grid[r][c] != \"1\":\n        return\n    grid[r][c] = \"0\"\n    sink(r + 1, c)\n    sink(r - 1, c)\n    sink(r, c + 1)\n    sink(r, c - 1)\n\nislands = 0\nfor r in range(R):\n    for c in range(C):\n        if grid[r][c] == \"1\":\n            islands += 1\n            sink(r, c)\nprint(islands)\n",
+  "tests": [
+   {
+    "stdin": "3 3\n000\n010\n000\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "2 2\n11\n01\n",
+    "expected": "1",
+    "visible": true
+   },
+   {
+    "stdin": "3 2\n11\n10\n00\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "5 2\n00\n10\n11\n11\n11\n",
+    "expected": "1",
+    "visible": false
+   },
+   {
+    "stdin": "5 4\n0111\n1100\n0011\n1010\n1111\n",
+    "expected": "2",
+    "visible": false
+   },
+   {
+    "stdin": "4 3\n010\n100\n110\n000\n",
+    "expected": "2",
+    "visible": false
+   }
+  ]
+ }
+]

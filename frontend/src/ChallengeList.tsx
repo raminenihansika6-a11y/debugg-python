@@ -11,6 +11,7 @@ export default function ChallengeList() {
   const [error, setError] = useState("");
   const [lang, setLang] = useState("");
   const [difficulty, setDifficulty] = useState("");
+  const [topic, setTopic] = useState("");
 
   useEffect(() => {
     request<Challenge[]>("/challenges")
@@ -22,7 +23,10 @@ export default function ChallengeList() {
   if (!challenges) return <p className="muted center-text">Loading challenges…</p>;
 
   const solved = new Set(user?.solved_challenges ?? []);
-  const shown = challenges.filter((c) => (!lang || c.lang === lang) && (!difficulty || c.difficulty === difficulty));
+  const topics = [...new Set(challenges.map((c) => c.topic).filter((t): t is string => !!t))].sort();
+  const shown = challenges.filter(
+    (c) => (!lang || c.lang === lang) && (!difficulty || c.difficulty === difficulty) && (!topic || c.topic === topic)
+  );
 
   return (
     <section>
@@ -32,6 +36,12 @@ export default function ChallengeList() {
           <option value="">All languages</option>
           {LANGS.map((l) => <option key={l}>{l}</option>)}
         </select>
+        {topics.length > 0 && (
+          <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <option value="">All topics</option>
+            {topics.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        )}
         <select aria-label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
           <option value="">All levels</option>
           <option value="easy">Easy</option>
@@ -46,7 +56,7 @@ export default function ChallengeList() {
           <button key={c.id} className="card challenge-card" onClick={() => go(`/challenge/${c.id}`)}>
             <span className="row">
               <span className={`tag tag-${c.difficulty}`}>{c.difficulty.toUpperCase()}</span>
-              <span className="muted">{c.lang}</span>
+              <span className="muted">{c.topic ?? c.lang}</span>
               {solved.has(c.id) && <span aria-label="solved" className="solved">✅</span>}
             </span>
             <strong>{c.title}</strong>
