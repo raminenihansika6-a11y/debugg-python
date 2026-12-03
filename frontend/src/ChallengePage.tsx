@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react";
-import { ApiError, request, type Challenge, type SolveResult } from "./api";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { ApiError, request, type CaseResult, type ChallengeDetail, type SolveResult } from "./api";
 import { useAuth } from "./auth";
 import { go } from "./router";
+
+// The editor is big (CodeMirror), so it is only downloaded when a DSA problem is opened.
+const CodeEditor = lazy(() => import("./CodeEditor"));
 
 type Status = "idle" | "running" | "success" | "fail";
 
 export default function ChallengePage({ id }: { id: number }) {
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeDetail | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setChallenge(null);
     setError("");
-    request<Challenge>(`/challenges/${id}`)
+    request<ChallengeDetail>(`/challenges/${id}`)
       .then(setChallenge)
       .catch((e: Error) => setError(e.message));
   }, [id]);
@@ -22,16 +25,40 @@ export default function ChallengePage({ id }: { id: number }) {
   return <Editor key={challenge.id} challenge={challenge} />;
 }
 
-function Editor({ challenge }: { challenge: Challenge }) {
+const VERDICT: Record<string, string> = {
+  wrong_answer: "wrong answer", runtime_error: "runtime error", time_limit: "time limit exceeded", compile_error: "compile error",
+};
+
+function CaseList({ tests }: { tests: CaseResult[] }) {
+  return (
+    <ul className="cases" aria-label="test results">
+      {tests.map((t) => (
+        <li key={t.index} className={t.verdict === "passed" ? "ok" : "bad"}>
+          {t.verdict === "passed" ? "✅" : "❌"} Test {t.index} ({t.visible ? "sample" : "hidden"})
+          {t.verdict !== "passed" && ` — ${VERDICT[t.verdict]}`}
+          {t.visible && t.verdict !== "passed" && (
+            <pre className="case-detail">{`Input:\n${t.input}\nExpected: ${t.expected}\nGot: ${t.actual || "(nothing)"}`}</pre>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Editor({ challenge }: { challenge: ChallengeDetail }) {
   const { updateUser } = useAuth();
   const [lines, setLines] = useState(challenge.lines);
+  const [code, setCode] = useState(challenge.lines.join("\n")); // DSA problems are edited as plain text in the code editor
   const [selLine, setSelLine] = useState<number | null>(null);
   const [editVal, setEditVal] = useState("");
   const [output, setOutput] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [hint, setHint] = useState<string | null>(null);
   const [hintOn, setHintOn] = useState(false);
+  const [tests, setTests] = useState<CaseResult[] | null>(null); // per-test results of the last Run / Submit
   const [result, setResult] = useState<SolveResult | null>(null); // set after a successful Submit
+  const isDsa = challenge.kind === "dsa";
+  const payload = isDsa ? code.split("\n") : lines; // what Run / Submit send
   const [seconds, setSeconds] = useState(0);
   const submitted = result !== null;
 
@@ -50,9 +77,11 @@ function Editor({ challenge }: { challenge: Challenge }) {
 
   function applyFix() {
     if (selLine === null) return;
-    setLines(lines.map((l, i) => (i === selLine ? editVal : l)));
+    // A fix may span several lines: Enter in the editor adds lines.
+    setLines([...lines.slice(0, selLine), ...editVal.split("\n"), ...lines.slice(selLine + 1)]);
     setSelLine(null);
     setOutput(null);
+    setTests(null);
     setStatus("idle");
   }
 
@@ -70,9 +99,11 @@ function Editor({ challenge }: { challenge: Challenge }) {
   async function run() {
     setStatus("running");
     setOutput(null);
+    setTests(null);
     try {
-      const r = await request<SolveResult>(`/challenges/${challenge.id}/run`, { body: { lines } });
+      const r = await request<SolveResult>(`/challenges/${challenge.id}/run`, { body: { lines: payload } });
       setOutput(r.output);
+      setTests(r.tests ?? null);
       setStatus(r.correct ? "success" : "fail");
     } catch (e) {
       setOutput("⚠️ " + (e instanceof ApiError ? e.message : "Something went wrong"));
@@ -83,12 +114,13 @@ function Editor({ challenge }: { challenge: Challenge }) {
   async function submit() {
     if (status !== "success") return;
     try {
-      const r = await request<SolveResult>(`/challenges/${challenge.id}/solve`, { body: { lines } });
+      const r = await request<SolveResult>(`/challenges/${challenge.id}/solve`, { body: { lines: payload } });
       if (r.correct && r.user) {
         setResult(r);
         updateUser(r.user);
       } else {
         setOutput(r.output);
+        setTests(r.tests ?? null);
         setStatus("fail");
       }
     } catch (e) {
@@ -110,11 +142,47 @@ function Editor({ challenge }: { challenge: Challenge }) {
         <span className="muted">+{challenge.xp} XP</span>
         <span className={`timer ${timerClass}`} aria-label="timer">⏱️ {time}</span>
       </div>
-      <p className="muted">{challenge.description}</p>
-      <p className="muted"><strong>Click the buggy line</strong> to select and edit it. Run to verify, then Submit.</p>
+      <p className="muted statement">{challenge.description}</p>
+      {challenge.samples && challenge.samples.length > 0 && (
+        <div className="samples">
+          {challenge.samples.map((sm, i) => (
+            <div key={i} className="card">
+              <strong>Sample {i + 1}</strong>
+              <pre>{`Input:\n${sm.input}\nOutput: ${sm.expected}`}</pre>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="muted">
+        {isDsa ? (
+          <>
+            Edit the code below: fix the bug anywhere, add or remove as many lines as you need. <strong>Run</strong> checks the
+            sample tests; <strong>Submit</strong> runs all tests, including hidden ones.
+          </>
+        ) : (
+          <>
+            <strong>Click the buggy line</strong> to select and edit it. Run to verify, then Submit.
+          </>
+        )}
+      </p>
 
       <div className="two-col">
         <div>
+          {isDsa ? (
+            <Suspense fallback={<p className="muted">Loading editor…</p>}>
+              <CodeEditor
+                value={code}
+                readOnly={submitted}
+                onChange={(v) => {
+                  setCode(v);
+                  setOutput(null); // earlier results belong to the earlier code
+                  setTests(null);
+                  setStatus("idle");
+                }}
+              />
+            </Suspense>
+          ) : (
+          <>
           <div className="card code-card">
             {lines.map((ln, i) => (
               <button
@@ -138,6 +206,8 @@ function Editor({ challenge }: { challenge: Challenge }) {
               </div>
             </div>
           )}
+          </>
+          )}
         </div>
 
         <div className="stack">
@@ -150,6 +220,7 @@ function Editor({ challenge }: { challenge: Challenge }) {
               {status === "running" ? "Running…" : "▶ Run Code"}
             </button>
             {output && <pre className={`output ${status === "success" ? "ok" : "bad"}`}>{output}</pre>}
+            {tests && <CaseList tests={tests} />}
             <button className="btn-lime" onClick={submit} disabled={status !== "success" || submitted}>
               🚀 Submit Solution
             </button>
@@ -158,6 +229,7 @@ function Editor({ challenge }: { challenge: Challenge }) {
             <div className="card celebrate">
               <h2 className="display">🎉 Bug Squashed!</h2>
               <p>{result.already_solved ? "Already solved — no extra XP this time." : `+${result.xp_gained} XP earned 🏆`}</p>
+              {result.tests && <CaseList tests={result.tests} />}
               <p className="muted">⏱️ Solved in {time}</p>
               <button className="btn-lime" onClick={() => go("/")}>Next Challenge →</button>
             </div>

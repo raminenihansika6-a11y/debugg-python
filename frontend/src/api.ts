@@ -69,6 +69,25 @@ export interface Challenge {
   xp: number;
   description: string;
   lines: string[];
+  kind?: "snippet" | "dsa"; // "dsa" = real problem judged by test cases
+  topic?: string | null;
+}
+
+export interface Sample {
+  input: string;
+  expected: string;
+}
+
+export type ChallengeDetail = Challenge & { samples?: Sample[] };
+
+/** One test's outcome. Hidden tests carry a verdict only (input/expected/actual stay null). */
+export interface CaseResult {
+  index: number;
+  visible: boolean;
+  verdict: "passed" | "wrong_answer" | "runtime_error" | "time_limit" | "compile_error";
+  input: string | null;
+  expected: string | null;
+  actual: string | null;
 }
 
 /** Result of /run (no scoring) and /solve (scoring). The answer fields are only set after a correct /solve. */
@@ -80,4 +99,5 @@ export interface SolveResult {
   bug_line: number | null;
   fixed: string | null;
   user: User | null;
+  tests?: CaseResult[] | null; // DSA challenges: one entry per test that was run
 }

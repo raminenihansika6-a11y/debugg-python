@@ -1,9 +1,11 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App";
 import { AuthProvider } from "./auth";
 import { bodyOf, hani, mockApi } from "./testUtils";
+
+vi.mock("./CodeEditor"); // use src/__mocks__/CodeEditor.tsx (a textarea) for these page tests
 
 const problem = {
   id: 1001, kind: "dsa", topic: "Binary Search", lang: "Python", difficulty: "easy", error_type: "Binary Search",
@@ -44,18 +46,71 @@ test("a DSA problem shows its statement, the sample tests and DSA-specific instr
   expect(document.body.textContent).not.toContain("Click the buggy line");
 });
 
-test("a fix can add lines: Enter in the editor splits into separate numbered lines", async () => {
+const editor = () => screen.getByLabelText("Code editor") as HTMLTextAreaElement;
+const CODE = problem.lines.join("\n");
+
+test("a DSA problem opens in the code editor with the starting code, not the click-a-line view", async () => {
   mockApi(routes());
   renderApp();
-  await userEvent.click(await screen.findByRole("button", { name: /return a\.index/ }));
-  const box = screen.getByLabelText("Edit line 2");
-  await userEvent.clear(box);
-  await userEvent.type(box, "    ans = -1{Enter}    return ans");
-  await userEvent.click(screen.getByRole("button", { name: /Apply Fix/ }));
+  await screen.findByLabelText("Code editor");
+  expect(editor().value).toBe(CODE);
+  expect(document.querySelector(".code-line")).toBeNull();
+  expect(document.body.textContent).toContain("Edit the code below");
+});
 
-  expect(document.querySelectorAll(".code-line")).toHaveLength(4); // was 3 code lines
-  expect(screen.getByRole("button", { name: /ans = -1/ })).toBeTruthy();
-  expect(screen.getByRole("button", { name: /return ans/ })).toBeTruthy();
+test("Run and Submit send exactly what is in the editor, however many lines", async () => {
+  const fetchMock = mockApi({
+    ...routes(),
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅", tests: [samplePass] } },
+  });
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  const fixed = "import sys\n\ndef f(a, t):\n    ans = -1\n    return ans\n\nprint(f([1], 1))";
+  fireEvent.change(editor(), { target: { value: fixed } });
+  await userEvent.click(screen.getByRole("button", { name: /Run Code/ }));
+  await screen.findByRole("list", { name: "test results" });
+  expect(bodyOf(fetchMock, "/run").lines).toEqual(fixed.split("\n")); // 7 lines now, was 3
+});
+
+test("editing the code clears the old results and locks Submit again", async () => {
+  mockApi({
+    ...routes(),
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass] } },
+  });
+  renderApp();
+  await userEvent.click(await screen.findByRole("button", { name: /Run Code/ }));
+  const submit = screen.getByRole("button", { name: /Submit Solution/ }) as HTMLButtonElement;
+  await waitFor(() => expect(submit.disabled).toBe(false));
+
+  fireEvent.change(editor(), { target: { value: CODE + "\n# changed" } });
+  expect(submit.disabled).toBe(true);
+  expect(screen.queryByRole("list", { name: "test results" })).toBeNull();
+  expect(screen.queryByText(/All 2 tests passed/)).toBeNull();
+});
+
+test("after a successful Submit the editor becomes read-only", async () => {
+  mockApi({
+    ...routes(),
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅", tests: [samplePass] } },
+    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: true, output: "✅", xp_gained: 60, user: hani, tests: [samplePass] } },
+  });
+  renderApp();
+  await userEvent.click(await screen.findByRole("button", { name: /Run Code/ }));
+  expect(editor().readOnly).toBe(false);
+  await userEvent.click(await screen.findByRole("button", { name: /Submit Solution/ }));
+  await screen.findByText(/Bug Squashed/);
+  expect(editor().readOnly).toBe(true);
+});
+
+test("toy challenges still use the click-a-line view, with no code editor", async () => {
+  window.location.hash = "#/challenge/101";
+  const toy = { ...problem, id: 101, kind: "snippet", topic: null, title: "Toy Loop", samples: [] };
+  mockApi({ ...routes(), "/challenges/101": { status: 200, body: toy } });
+  renderApp();
+  await screen.findByText("Toy Loop");
+  expect(screen.queryByLabelText("Code editor")).toBeNull();
+  expect(document.querySelectorAll(".code-line")).toHaveLength(3);
+  expect(document.body.textContent).toContain("Click the buggy line");
 });
 
 test("Run shows per-test results; a failing sample shows its input, expected and actual output", async () => {

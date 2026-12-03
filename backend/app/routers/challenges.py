@@ -6,8 +6,10 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..judge import LANG_IDS, get_judge
-from ..models import Challenge, User
-from ..schemas import ChallengeCreateIn, ChallengeOut, HintOut, SolveIn, SolveOut, UserOut
+from ..grading import MAX_SOURCE_CHARS, grade
+from ..models import Challenge, ChallengeTest, User
+from ..schemas import (CaseResult, ChallengeCreateIn, ChallengeDetailOut, ChallengeOut, HintOut, SampleTest,
+                       SolveIn, SolveOut, UserOut)
 from ..scoring import apply_solve
 from ..security import get_current_user, require_dev
 from ..services import create_challenge
@@ -33,7 +35,7 @@ def list_challenges(
     _: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    q = select(Challenge).order_by(Challenge.id)
+    q = select(Challenge).order_by(Challenge.kind, Challenge.id)  # real DSA problems first
     if lang:
         q = q.where(Challenge.lang == lang)
     if difficulty:
@@ -50,9 +52,15 @@ def publish_challenge(body: ChallengeCreateIn, _: User = Depends(require_dev), d
     return challenge
 
 
-@router.get("/{challenge_id}", response_model=ChallengeOut)
+@router.get("/{challenge_id}", response_model=ChallengeDetailOut)
 def get_challenge(challenge_id: int, _: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return _get_or_404(db, challenge_id)
+    c = _get_or_404(db, challenge_id)
+    out = ChallengeDetailOut.model_validate(c)
+    visible = db.scalars(
+        select(ChallengeTest).where(ChallengeTest.challenge_id == c.id, ChallengeTest.visible).order_by(ChallengeTest.position)
+    ).all()
+    out.samples = [SampleTest(input=t.stdin, expected=t.expected) for t in visible]
+    return out
 
 
 @router.get("/{challenge_id}/hint", response_model=HintOut)
@@ -86,6 +94,20 @@ async def _evaluate(c: Challenge, lines: list[str], judge) -> tuple[bool, str]:
     return False, "⚠️ Status: " + result.status
 
 
+async def _evaluate_dsa(db: Session, c: Challenge, lines: list[str], judge, samples_only: bool):
+    """Judge a DSA challenge by test cases. Any lines may change; the hidden tests decide."""
+    source = "\n".join(lines)
+    if len(source) > MAX_SOURCE_CHARS:
+        raise HTTPException(422, f"Code is too long (max {MAX_SOURCE_CHARS} characters)")
+    q = select(ChallengeTest).where(ChallengeTest.challenge_id == c.id).order_by(ChallengeTest.position)
+    if samples_only:
+        q = q.where(ChallengeTest.visible)
+    outcome = await grade(c, source, db.scalars(q).all(), judge)
+    if outcome is None:
+        raise HTTPException(503, "The code runner is unavailable right now. Please try again.")
+    return outcome
+
+
 @router.post("/{challenge_id}/run", response_model=SolveOut)
 async def run(
     challenge_id: int,
@@ -95,7 +117,11 @@ async def run(
     judge=Depends(get_judge),
 ):
     """Test a fix without scoring it (the "Run Code" button). Never reveals the answer."""
-    correct, output = await _evaluate(_get_or_404(db, challenge_id), body.lines, judge)
+    c = _get_or_404(db, challenge_id)
+    if c.kind == "dsa":  # "Run" only checks the sample tests
+        correct, output, cases = await _evaluate_dsa(db, c, body.lines, judge, samples_only=True)
+        return SolveOut(correct=correct, output=output, tests=cases)
+    correct, output = await _evaluate(c, body.lines, judge)
     return SolveOut(correct=correct, output=output)
 
 
@@ -108,9 +134,13 @@ async def solve(
     judge=Depends(get_judge),
 ):
     c = _get_or_404(db, challenge_id)
-    correct, output = await _evaluate(c, body.lines, judge)
+    cases: list[CaseResult] | None = None
+    if c.kind == "dsa":  # "Submit" runs every test, hidden ones included
+        correct, output, cases = await _evaluate_dsa(db, c, body.lines, judge, samples_only=False)
+    else:
+        correct, output = await _evaluate(c, body.lines, judge)
     if not correct:
-        return SolveOut(correct=False, output=output)
+        return SolveOut(correct=False, output=output, tests=cases)
 
     already = c.id in (user.solved_challenges or [])
     gained = apply_solve(user, c.id, c.xp, today())
@@ -118,5 +148,5 @@ async def solve(
     db.refresh(user)
     return SolveOut(
         correct=True, output=output, xp_gained=gained, already_solved=already,
-        bug_line=c.bug_line, fixed=c.fixed, user=UserOut.model_validate(user),
+        bug_line=c.bug_line, fixed=c.fixed, user=UserOut.model_validate(user), tests=cases,
     )

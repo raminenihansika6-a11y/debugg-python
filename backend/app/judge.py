@@ -13,16 +13,17 @@ class JudgeResult:
     stderr: str = ""
     compile_output: str = ""
     status: str = ""
+    status_id: int = 3  # Judge0: 3 ok, 5 time limit, 6 compile error, 7+ runtime errors
 
 
-async def run_code(lang: str, source: str) -> JudgeResult | None:
+async def run_code(lang: str, source: str, stdin: str = "", time_limit: float | None = None) -> JudgeResult | None:
     """Return the run result, or None if Judge0 couldn't be reached."""
     try:
         async with httpx.AsyncClient(timeout=25) as client:
-            r = await client.post(
-                JUDGE0_URL,
-                json={"source_code": source, "language_id": LANG_IDS[lang], "stdin": ""},
-            )
+            payload = {"source_code": source, "language_id": LANG_IDS[lang], "stdin": stdin}
+            if time_limit:
+                payload["cpu_time_limit"] = time_limit
+            r = await client.post(JUDGE0_URL, json=payload)
             r.raise_for_status()
             data = r.json()
     except (httpx.HTTPError, ValueError):
@@ -32,6 +33,7 @@ async def run_code(lang: str, source: str) -> JudgeResult | None:
         stderr=(data.get("stderr") or "").strip(),
         compile_output=(data.get("compile_output") or "").strip(),
         status=(data.get("status") or {}).get("description", ""),
+        status_id=(data.get("status") or {}).get("id", 3),
     )
 
 

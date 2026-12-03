@@ -68,3 +68,39 @@ def dev_headers(client):
 def other_headers(client):
     r = client.post("/auth/register", json={"name": "Other", "email": "other@example.com", "password": "secret123"})
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.fixture()
+def dsa(client):
+    """Load the built-in DSA problems into the test database (not seeded by default)."""
+    from app.seed_dsa import seed_dsa_problems
+    with client.Session() as db:
+        seed_dsa_problems(db)
+
+
+@pytest.fixture()
+def local_judge():
+    """A stand-in for Judge0 that really runs the submitted Python, so grading is tested end to end."""
+    import subprocess
+    import sys
+
+    class Local:
+        calls = 0
+        unreachable = False
+
+        async def __call__(self, lang, source, stdin="", time_limit=None):
+            self.calls += 1
+            if self.unreachable:
+                return None
+            try:
+                p = subprocess.run([sys.executable, "-c", source], input=stdin, capture_output=True,
+                                   text=True, timeout=time_limit or 2)
+            except subprocess.TimeoutExpired:
+                return JudgeResult(status_id=5, status="Time Limit Exceeded")
+            if p.returncode != 0:
+                return JudgeResult(stdout=p.stdout.strip(), stderr=p.stderr.strip(), status_id=11, status="Runtime Error")
+            return JudgeResult(stdout=p.stdout.strip(), status_id=3, status="Accepted")
+
+    judge = Local()
+    app.dependency_overrides[get_judge] = lambda: judge
+    return judge

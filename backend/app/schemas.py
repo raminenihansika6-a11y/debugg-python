@@ -49,6 +49,28 @@ class ChallengeOut(BaseModel):
     xp: int
     description: str
     lines: list[str]
+    kind: str = "snippet"
+    topic: str | None = None
+
+
+class SampleTest(BaseModel):
+    input: str
+    expected: str
+
+
+class ChallengeDetailOut(ChallengeOut):
+    samples: list[SampleTest] = []  # the visible tests of a DSA challenge (never the hidden ones)
+
+
+class CaseResult(BaseModel):
+    """Outcome of one test. Hidden tests only ever show a verdict: no input, expected or actual."""
+
+    index: int
+    visible: bool
+    verdict: Literal["passed", "wrong_answer", "runtime_error", "time_limit", "compile_error"]
+    input: str | None = None
+    expected: str | None = None
+    actual: str | None = None
 
 
 class HintOut(BaseModel):
@@ -68,6 +90,7 @@ class SolveOut(BaseModel):
     bug_line: int | None = None
     fixed: str | None = None
     user: UserOut | None = None
+    tests: list[CaseResult] | None = None  # DSA challenges: one entry per test that was run
 
 
 Lang = Literal["Python", "JavaScript", "Java", "C", "C++", "HTML", "CSS"]

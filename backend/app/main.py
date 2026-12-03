@@ -9,6 +9,7 @@ from .database import Base, SessionLocal, engine
 from .models import User
 from .routers import auth, challenges, leaderboard, posts, submissions
 from .seed import seed_challenges
+from .seed_dsa import seed_dsa_problems
 from .security import hash_password
 
 
@@ -30,6 +31,7 @@ async def lifespan(app: FastAPI):
     seed_dev_user()
     with SessionLocal() as db:
         seed_challenges(db)
+        seed_dsa_problems(db)
     yield
 
 

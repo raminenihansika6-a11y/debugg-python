@@ -62,3 +62,11 @@ textarea { width: 100%; margin: 10px 0; background: var(--bg); border: 1.5px sol
 .timer { font-weight: 800; border: 1.5px solid currentColor; border-radius: 999px; padding: 3px 12px; }
 .t-green { color: var(--green); } .t-orange { color: var(--orange); } .t-red { color: var(--red); }
 .celebrate { text-align: center; border-color: var(--lime); }
+
+/* ---- DSA problems ---- */
+.statement { white-space: pre-wrap; }
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.samples pre, .case-detail { margin: 8px 0 0; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; color: var(--text); }
+.cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; text-align: left; }
+.cases .ok { color: var(--green); } .cases .bad { color: var(--red); }
+.code-editor { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
