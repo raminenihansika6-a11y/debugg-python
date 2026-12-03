@@ -15,6 +15,7 @@ const problem = {
 };
 const sampleFail = { index: 2, visible: true, verdict: "wrong_answer", input: "6\n1 2 2 2 2 3\n2\n", expected: "1", actual: "2" };
 const samplePass = { index: 1, visible: true, verdict: "passed", input: "x", expected: "3", actual: "3" };
+const samplePass2 = { ...samplePass, index: 2 }; // the server numbers tests 1, 2, 3...: keep fixtures unique too
 const hidden = (index: number, verdict: string) => ({ index, visible: false, verdict, input: null, expected: null, actual: null });
 const base = { xp_gained: 0, already_solved: false, bug_line: null, fixed: null, user: null };
 
@@ -24,8 +25,8 @@ const routes = () => ({
   "/challenges/1001": { status: 200, body: problem },
 });
 
-beforeEach(() => { localStorage.setItem("debugg_token", "tok"); window.location.hash = "#/challenge/1001"; });
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => { localStorage.clear(); localStorage.setItem("debugg_token", "tok"); window.location.hash = "#/challenge/1001"; });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const renderApp = () => render(<AuthProvider><App /></AuthProvider>);
 
 test("the list shows a problem's topic", async () => {
@@ -75,7 +76,7 @@ test("Run and Submit send exactly what is in the editor, however many lines", as
 test("editing the code clears the old results and locks Submit again", async () => {
   mockApi({
     ...routes(),
-    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass] } },
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass2] } },
   });
   renderApp();
   await userEvent.click(await screen.findByRole("button", { name: /Run Code/ }));
@@ -132,8 +133,8 @@ test("Run shows per-test results; a failing sample shows its input, expected and
 test("a failing hidden test shows only its verdict, never any data", async () => {
   mockApi({
     ...routes(),
-    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass] } },
-    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: false, output: "❌ Passed 3/4 tests. First failure: hidden test 2 — wrong answer", tests: [samplePass, samplePass, hidden(3, "passed"), hidden(4, "wrong_answer")] } },
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass2] } },
+    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: false, output: "❌ Passed 3/4 tests. First failure: hidden test 2 — wrong answer", tests: [samplePass, samplePass2, hidden(3, "passed"), hidden(4, "wrong_answer")] } },
   });
   renderApp();
   await userEvent.click(await screen.findByRole("button", { name: /Run Code/ }));
@@ -151,7 +152,7 @@ test("Submit with all tests passing celebrates, lists every test and updates XP"
   mockApi({
     ...routes(),
     "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅", tests: [samplePass] } },
-    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: true, output: "✅ All 3 tests passed", xp_gained: 60, user: solved, tests: [samplePass, samplePass, hidden(3, "passed")] } },
+    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: true, output: "✅ All 3 tests passed", xp_gained: 60, user: solved, tests: [samplePass, samplePass2, hidden(3, "passed")] } },
   });
   renderApp();
   await userEvent.click(await screen.findByRole("button", { name: /Run Code/ }));
@@ -194,4 +195,142 @@ test("without any topics (only toy challenges) there is no topic filter", async 
   renderApp();
   await screen.findByText("Toy Loop");
   expect(screen.queryByLabelText("Topic")).toBeNull();
+});
+
+
+// ---------------- drafts and Reset ----------------
+
+const DRAFT_KEY = "debugg_draft_1_1001";
+const mine = CODE + "\n# my work";
+const askYes = (yes: boolean) => vi.spyOn(window, "confirm").mockReturnValue(yes);
+
+test("typing saves a draft; leaving and coming back restores it with a notice", async () => {
+  mockApi(routes());
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  expect(JSON.parse(localStorage.getItem(DRAFT_KEY)!).code).toBe(mine);
+
+  await userEvent.click(screen.getByRole("button", { name: /Back/ }));
+  await userEvent.click(await screen.findByText("First Occurrence"));
+  await screen.findByLabelText("Code editor");
+  expect(editor().value).toBe(mine);
+  expect(screen.getByText("Restored your saved draft.")).toBeTruthy();
+});
+
+test("a draft survives a full page reload", async () => {
+  mockApi(routes());
+  const first = renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  first.unmount();
+
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  expect(editor().value).toBe(mine);
+});
+
+test("the notice goes away once you keep typing", async () => {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({ code: mine, start: CODE }));
+  mockApi(routes());
+  renderApp();
+  await screen.findByText("Restored your saved draft.");
+  fireEvent.change(editor(), { target: { value: mine + "!" } });
+  expect(screen.queryByText("Restored your saved draft.")).toBeNull();
+});
+
+test("another account on the same browser does not get your draft", async () => {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({ code: mine, start: CODE }));
+  mockApi({ ...routes(), "/auth/me": { status: 200, body: { ...hani, id: 2 } } });
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  expect(editor().value).toBe(CODE);
+  expect(screen.queryByText("Restored your saved draft.")).toBeNull();
+});
+
+test("a draft made for an older version of the problem is ignored", async () => {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({ code: "old work", start: "an older starting code" }));
+  mockApi(routes());
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  expect(editor().value).toBe(CODE);
+});
+
+test("changing the code back to the starting code leaves no draft behind", async () => {
+  mockApi(routes());
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+  fireEvent.change(editor(), { target: { value: CODE } });
+  expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+});
+
+test("Reset only appears once the code differs from the starting code", async () => {
+  mockApi(routes());
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
+  fireEvent.change(editor(), { target: { value: mine } });
+  expect(screen.getByRole("button", { name: /Reset to starting code/ })).toBeTruthy();
+});
+
+test("Reset restores the starting code, deletes the draft and clears old results", async () => {
+  const ask = askYes(true);
+  mockApi({
+    ...routes(),
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅ All 2 tests passed", tests: [samplePass, samplePass2] } },
+  });
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  await userEvent.click(screen.getByRole("button", { name: /Run Code/ }));
+  await screen.findByRole("list", { name: "test results" });
+
+  await userEvent.click(screen.getByRole("button", { name: /Reset to starting code/ }));
+  expect(ask).toHaveBeenCalledOnce();
+  expect(editor().value).toBe(CODE);
+  expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  expect(screen.queryByRole("list", { name: "test results" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
+  expect((screen.getByRole("button", { name: /Submit Solution/ }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("declining the Reset question keeps everything", async () => {
+  askYes(false);
+  mockApi(routes());
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  await userEvent.click(screen.getByRole("button", { name: /Reset to starting code/ }));
+  expect(editor().value).toBe(mine);
+  expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+});
+
+test("solving the problem deletes the draft and hides Reset", async () => {
+  mockApi({
+    ...routes(),
+    "POST /challenges/1001/run": { status: 200, body: { ...base, correct: true, output: "✅", tests: [samplePass] } },
+    "POST /challenges/1001/solve": { status: 200, body: { ...base, correct: true, output: "✅", xp_gained: 60, user: hani, tests: [samplePass] } },
+  });
+  renderApp();
+  await screen.findByLabelText("Code editor");
+  fireEvent.change(editor(), { target: { value: mine } });
+  expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: /Run Code/ }));
+  await userEvent.click(await screen.findByRole("button", { name: /Submit Solution/ }));
+  await screen.findByText(/Bug Squashed/);
+  expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
+});
+
+test("toy challenges never create drafts or show Reset", async () => {
+  window.location.hash = "#/challenge/101";
+  const toy = { ...problem, id: 101, kind: "snippet", topic: null, title: "Toy Loop", samples: [] };
+  mockApi({ ...routes(), "/challenges/101": { status: 200, body: toy } });
+  renderApp();
+  await userEvent.click(await screen.findByRole("button", { name: /return a\.index/ }));
+  fireEvent.change(screen.getByLabelText("Edit line 2"), { target: { value: "    return 0" } });
+  expect(Object.keys(localStorage).filter((k) => k.startsWith("debugg_draft"))).toEqual([]);
+  expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
 });

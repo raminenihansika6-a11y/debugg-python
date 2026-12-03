@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ApiError, request, type CaseResult, type ChallengeDetail, type SolveResult } from "./api";
 import { useAuth } from "./auth";
+import { clearDraft, loadDraft, saveDraft } from "./drafts";
 import { go } from "./router";
 
 // The editor is big (CodeMirror), so it is only downloaded when a DSA problem is opened.
@@ -46,9 +47,14 @@ function CaseList({ tests }: { tests: CaseResult[] }) {
 }
 
 function Editor({ challenge }: { challenge: ChallengeDetail }) {
-  const { updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
+  const uid = user?.id ?? 0;
+  const startCode = challenge.lines.join("\n");
   const [lines, setLines] = useState(challenge.lines);
-  const [code, setCode] = useState(challenge.lines.join("\n")); // DSA problems are edited as plain text in the code editor
+  // DSA problems are edited as plain text in the code editor; a saved draft (if any) is the starting point.
+  const [restored] = useState(() => (challenge.kind === "dsa" ? loadDraft(uid, challenge.id, startCode) : null));
+  const [code, setCode] = useState(restored ?? startCode);
+  const [notice, setNotice] = useState(restored !== null ? "Restored your saved draft." : "");
   const [selLine, setSelLine] = useState<number | null>(null);
   const [editVal, setEditVal] = useState("");
   const [output, setOutput] = useState<string | null>(null);
@@ -67,6 +73,16 @@ function Editor({ challenge }: { challenge: ChallengeDetail }) {
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [submitted]);
+
+  function reset() {
+    if (!window.confirm("Discard your changes and go back to the starting code?")) return;
+    setCode(startCode);
+    clearDraft(uid, challenge.id);
+    setNotice("");
+    setOutput(null);
+    setTests(null);
+    setStatus("idle");
+  }
 
   function selectLine(i: number) {
     if (submitted) return;
@@ -117,6 +133,7 @@ function Editor({ challenge }: { challenge: ChallengeDetail }) {
       const r = await request<SolveResult>(`/challenges/${challenge.id}/solve`, { body: { lines: payload } });
       if (r.correct && r.user) {
         setResult(r);
+        clearDraft(uid, challenge.id); // solved: the draft has done its job
         updateUser(r.user);
       } else {
         setOutput(r.output);
@@ -169,18 +186,30 @@ function Editor({ challenge }: { challenge: ChallengeDetail }) {
       <div className="two-col">
         <div>
           {isDsa ? (
+            <>
+            {(notice || (code !== startCode && !submitted)) && (
+              <div className="editor-bar">
+                <span className="muted">{notice}</span>
+                {code !== startCode && !submitted && (
+                  <button type="button" className="btn-ghost" onClick={reset}>↺ Reset to starting code</button>
+                )}
+              </div>
+            )}
             <Suspense fallback={<p className="muted">Loading editor…</p>}>
               <CodeEditor
                 value={code}
                 readOnly={submitted}
                 onChange={(v) => {
                   setCode(v);
+                  saveDraft(uid, challenge.id, startCode, v);
+                  setNotice("");
                   setOutput(null); // earlier results belong to the earlier code
                   setTests(null);
                   setStatus("idle");
                 }}
               />
             </Suspense>
+            </>
           ) : (
           <>
           <div className="card code-card">
