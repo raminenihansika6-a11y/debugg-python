@@ -101,3 +101,20 @@ export interface SolveResult {
   user: User | null;
   tests?: CaseResult[] | null; // DSA challenges: one entry per test that was run
 }
+
+export interface LeaderboardEntry {
+  rank: number;
+  id: number;
+  name: string;
+  avatar: string;
+  xp: number;
+  solved: number;
+  streak: number;
+  is_you: boolean;
+}
+
+export interface LeaderboardResponse {
+  entries: LeaderboardEntry[];
+  me: LeaderboardEntry | null; // your own rank, even when you are outside `entries`; null for dev accounts
+  total_players: number;
+}

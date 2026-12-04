@@ -73,3 +73,19 @@ textarea { width: 100%; margin: 10px 0; background: var(--bg); border: 1.5px sol
 
 .editor-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 8px; }
 .editor-bar .btn-ghost { padding: 6px 12px; font-size: 13px; margin-left: auto; }
+
+/* ---- navigation and leaderboard ---- */
+.nav { display: flex; gap: 18px; margin-right: auto; margin-left: 24px; }
+.nav a { color: var(--muted); text-decoration: none; padding: 4px 2px; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--lime); border-bottom-color: var(--lime); }
+.table-wrap { padding: 8px 4px; overflow-x: auto; }
+.board { width: 100%; border-collapse: collapse; }
+.board th, .board td { padding: 10px 14px; text-align: left; }
+.board th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.board tbody tr { border-top: 1px solid var(--border); }
+.board .num { text-align: right; }
+.board .rank { width: 64px; font-size: 18px; }
+.board tr.you { background: rgba(200, 241, 53, 0.12); outline: 1px solid var(--lime); outline-offset: -1px; }
+.board tr.gap td { text-align: center; color: var(--muted); border-top: 0; }
+.you-tag { color: var(--lime); font-size: 12px; }

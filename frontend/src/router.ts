@@ -20,3 +20,5 @@ export function challengeIdFrom(route: string): number | null {
   const m = route.match(/^\/challenge\/(\d+)$/);
   return m ? Number(m[1]) : null;
 }
+
+export const isLeaderboard = (route: string) => route === "/leaderboard";

@@ -27,7 +27,7 @@ test("logging in stores the token and shows the home screen", async () => {
   await userEvent.type(screen.getByLabelText("Password"), "secret123");
   await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-  expect(await screen.findByText("Challenges")).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Challenges" })).toBeTruthy();
   expect(localStorage.getItem("debugg_token")).toBe("tok");
   expect(bodyOf(fetchMock, "/auth/login")).toEqual({ email: "hani@example.com", password: "secret123" });
 });
@@ -52,7 +52,7 @@ test("sign up asks for a name and posts it", async () => {
   await userEvent.type(screen.getByLabelText("Password"), "secret123");
   await userEvent.click(screen.getByRole("button", { name: "Create account" }));
 
-  expect(await screen.findByText("Challenges")).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Challenges" })).toBeTruthy();
   expect(bodyOf(fetchMock, "/auth/register")).toEqual({ name: "Hani", email: "hani@example.com", password: "secret123" });
 });
 
@@ -60,7 +60,7 @@ test("a stored token restores the session on page load", async () => {
   localStorage.setItem("debugg_token", "tok");
   mockApi({ ...list, "/auth/me": { status: 200, body: user } });
   renderApp();
-  expect(await screen.findByText("Challenges")).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Challenges" })).toBeTruthy();
 });
 
 test("an expired token is cleared and the login form is shown", async () => {
